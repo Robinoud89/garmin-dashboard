@@ -16,41 +16,110 @@ h1{font:600 32px Georgia,serif;margin:0}h2{font:600 24px Georgia,serif;margin:34
 .chart{height:200px}.tall{height:280px}
 table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:11px;text-transform:uppercase}td:first-child,th:first-child{text-align:left}
 .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.warn{background:#fff3cd;border:1px solid #e6c860;color:#6b5200;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}select,input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.heat{overflow-x:auto}.hy{display:flex;align-items:center;gap:8px;margin-bottom:4px}.hy b{width:34px;font-size:12px;color:var(--mute)}
+.hg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:2px}.hg i{border-radius:2px;background:#ece8dd}
+.l1{background:#cfd6ff!important}.l2{background:#8f9dff!important}.l3{background:#4b5fe8!important}.l4{background:#1d2fb0!important}
+#list td{text-align:right;white-space:nowrap}#list td:nth-child(1),#list td:nth-child(2),#list td:nth-child(3){text-align:left}
+#list td:nth-child(3){white-space:normal;max-width:260px}.more{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
 </style></head><body>
+<div id="warn"></div>
 <div class="top"><div><h1>Garmin dashboard</h1><div class="sub" id="sub"></div></div>
 <a class="btn" href="__REFRESH__" target="_blank" rel="noopener">↻ Vernieuwen</a></div>
 <div class="grid" id="tiles"></div>
+<h2>Dit jaar t.o.v. vorig jaar</h2>
+<div class="grid" id="yoy"></div>
 <h2>Activiteiten</h2>
 <div class="card"><div class="lab">Uren per maand, per sport</div><div class="tall"><canvas id="monthly"></canvas></div></div>
 <div class="two" style="margin-top:12px">
  <div class="card"><div class="lab">Per jaar</div><table id="years"></table></div>
- <div class="card"><div class="lab">Aantal per sport</div><div class="chart"><canvas id="sports"></canvas></div></div>
+ <div class="card"><div class="lab">Aantal per sport</div><div class="chart" style="height:320px"><canvas id="sports"></canvas></div></div>
 </div>
+<h2>Jaren vergelijken</h2>
+<div class="card"><div class="ctl"><select id="cs"></select><select id="cm"><option value="h">Uren</option><option value="k">Kilometers</option></select></div>
+<div class="lab">Cumulatief per jaar</div><div class="tall"><canvas id="cum"></canvas></div></div>
+<h2>Records</h2>
+<div class="two"><div class="card"><div class="lab">Hardlopen</div><table id="rec_run"></table></div><div class="card"><div class="lab">Overig</div><table id="rec_oth"></table></div></div>
 <div class="card" style="margin-top:12px"><div class="lab">Elke run: tempo over tijd (min/km)</div><div class="tall"><canvas id="pace"></canvas></div></div>
+<h2>Kalender</h2>
+<div class="card heat" id="heat"></div>
+<h2>Alle activiteiten</h2>
+<div class="card"><div class="ctl"><input id="q" placeholder="Zoek op naam…"><select id="fs"></select><select id="fy"></select></div>
+<table id="list"></table><button class="more" id="more">Toon meer</button></div>
 <h2>Gezondheid</h2>
 <div class="two" id="health"></div>
 <script>
-const ACTS=__ACTS__, DAILY=__DAILY__;
-const SPORT={running:'Run',trail_running:'Run',treadmill_running:'Run',cycling:'Bike',indoor_cycling:'Bike',road_biking:'Bike',mountain_biking:'Bike',lap_swimming:'Swim',open_water_swimming:'Swim',strength_training:'Strength',walking:'Walk/Hike',hiking:'Walk/Hike'};
-const COL={Run:'#2b3fe0',Bike:'#e8581c',Swim:'#2fae6b',Strength:'#e0b020','Walk/Hike':'#d9577f',Other:'#7a40d0'};
-const sp=a=>SPORT[a.type]||'Other', hrs=a=>(a.movingDuration||a.duration||0)/3600, km=a=>(a.distance||0)/1000;
-const fmt=n=>Math.round(n).toLocaleString('nl-NL');
-const dateOf=a=>(a.startTimeLocal||'').slice(0,10);
+const ACTS=__ACTS__, DAILY=__DAILY__, BUILT=__BUILT__;
+const BASE={running:'Hardlopen',trail_running:'Hardlopen',treadmill_running:'Hardlopen',track_running:'Hardlopen',virtual_run:'Hardlopen',cycling:'Fietsen',indoor_cycling:'Fietsen',road_biking:'Fietsen',mountain_biking:'Fietsen',gravel_cycling:'Fietsen',virtual_ride:'Fietsen',lap_swimming:'Zwemmen',open_water_swimming:'Zwemmen',strength_training:'Kracht',walking:'Wandelen',hiking:'Wandelen'};
+const NL={yoga:'Yoga',pilates:'Pilates',hiit:'HIIT',cardio:'Cardio',elliptical:'Crosstrainer',stair_stepper:'Traptrainer',indoor_cardio:'Cardio',padel:'Padel',tennis:'Tennis',resort_skiing_snowboarding:'Skiën',skate_skiing:'Langlaufen',rowing:'Roeien',indoor_rowing:'Roeien',stand_up_paddleboarding:'Suppen',other:'Overig'};
+const pretty=k=>NL[k]||(k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()));
+const cnt={};ACTS.forEach(a=>{const g=BASE[a.type];if(!g)cnt[a.type]=(cnt[a.type]||0)+1});
+const own=new Set(Object.keys(cnt).filter(k=>cnt[k]>5));
+const grp=a=>BASE[a.type]||(own.has(a.type)?pretty(a.type):'Overig');
+const GROUPS=[...new Set(ACTS.map(grp))].sort((x,y)=>ACTS.filter(a=>grp(a)===y).length-ACTS.filter(a=>grp(a)===x).length);
+const PAL=['#2b3fe0','#e8581c','#2fae6b','#e0b020','#d9577f','#7a40d0','#16a3b8','#8a6d3b','#c0392b','#5d6d7e','#9acd32','#ff8fa3','#3d3d3d','#00897b'];
+const COL={};GROUPS.forEach((g,i)=>COL[g]=g==='Overig'?'#aaa':PAL[i%PAL.length]);
+const hrs=a=>(a.movingDuration||a.duration||0)/3600, km=a=>(a.distance||0)/1000, dateOf=a=>(a.startTimeLocal||'').slice(0,10);
+const speed=a=>a.averageSpeed>0?a.averageSpeed:(a.distance>0&&(a.movingDuration||a.duration)>0?a.distance/(a.movingDuration||a.duration):0);
+const pace=a=>speed(a)>0?1000/speed(a)/60:null, mmss=p=>p==null?'-':Math.floor(p)+':'+String(Math.round((p%1)*60)).padStart(2,'0').replace('60','59');
+const fmt=n=>Math.round(n).toLocaleString('nl-NL'), hm=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0');
+const isRun=a=>grp(a)==='Hardlopen';
+const todayS=new Date().toISOString().slice(0,10), thisY=+todayS.slice(0,4);
+// waarschuwing
+const ageD=(Date.now()-BUILT)/864e5, lastD=ACTS.length?(Date.now()-new Date(dateOf(ACTS[ACTS.length-1])))/864e5:999;
+const msgs=[];if(ageD>2.5)msgs.push(`De laatste update is ${Math.floor(ageD)} dagen geleden. Controleer de Garmin-sleutel (die verloopt na maximaal een jaar) of start een vernieuwing.`);
+else if(lastD>30)msgs.push(`De laatste activiteit is ${Math.floor(lastD)} dagen geleden.`);
+if(msgs.length)document.getElementById('warn').innerHTML=msgs.map(m=>`<div class="warn">⚠️ ${m}</div>`).join('');
 const first=ACTS[0]&&dateOf(ACTS[0]), last=ACTS.length&&dateOf(ACTS[ACTS.length-1]);
-document.getElementById('sub').textContent=ACTS.length?`${first} t/m ${last} · gebouwd ${new Date().toLocaleString('nl-NL')}`:'Nog geen activiteiten gevonden';
-const totH=ACTS.reduce((s,a)=>s+hrs(a),0), totK=ACTS.reduce((s,a)=>s+km(a),0), climb=ACTS.reduce((s,a)=>s+(a.elevationGain||0),0);
-document.getElementById('tiles').innerHTML=[['Activiteiten',fmt(ACTS.length),''],['Afstand',fmt(totK),'km'],['Beweegtijd',fmt(totH),'uur'],['Hoogtemeters',fmt(climb),'m']]
+document.getElementById('sub').textContent=ACTS.length?`${first} t/m ${last} · bijgewerkt ${new Date(BUILT).toLocaleString('nl-NL')}`:'Nog geen activiteiten gevonden';
+const sum=(l,f)=>l.reduce((s,a)=>s+f(a),0);
+document.getElementById('tiles').innerHTML=[['Activiteiten',fmt(ACTS.length),''],['Afstand',fmt(sum(ACTS,km)),'km'],['Beweegtijd',fmt(sum(ACTS,hrs)),'uur'],['Hoogtemeters',fmt(sum(ACTS,a=>a.elevationGain||0)),'m']]
  .map(t=>`<div class="card"><div class="lab">${t[0]}</div><div class="big">${t[1]} <small>${t[2]}</small></div></div>`).join('');
+// dit jaar vs vorig jaar op dezelfde datum
+const md=todayS.slice(5), cur=ACTS.filter(a=>dateOf(a).startsWith(thisY+'-')), prev=ACTS.filter(a=>dateOf(a).startsWith((thisY-1)+'-')&&dateOf(a).slice(5)<=md);
+const dl=(c,p)=>{const d=c-p;return `<small style="color:${d>=0?'#2fae6b':'#c0392b'}">${d>=0?'▲':'▼'} ${fmt(Math.abs(d))} t.o.v. ${thisY-1}</small>`};
+document.getElementById('yoy').innerHTML=[['Activiteiten',cur.length,prev.length,''],['Kilometers',sum(cur,km),sum(prev,km),'km'],['Uren',sum(cur,hrs),sum(prev,hrs),'uur'],['Hoogtemeters',sum(cur,a=>a.elevationGain||0),sum(prev,a=>a.elevationGain||0),'m']]
+ .map(t=>`<div class="card"><div class="lab">${t[0]} ${thisY}</div><div class="big">${fmt(t[1])} <small>${t[3]}</small></div>${dl(t[1],t[2])}</div>`).join('');
 Chart.defaults.font.family='-apple-system,sans-serif';
 const months=[...new Set(ACTS.map(a=>dateOf(a).slice(0,7)))].sort();
-new Chart('monthly',{type:'bar',data:{labels:months,datasets:Object.keys(COL).map(s=>({label:s,backgroundColor:COL[s],data:months.map(m=>ACTS.filter(a=>dateOf(a).startsWith(m)&&sp(a)===s).reduce((x,a)=>x+hrs(a),0))}))},options:{maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'uren'}}}}});
+new Chart('monthly',{type:'bar',data:{labels:months,datasets:GROUPS.map(s=>({label:s,backgroundColor:COL[s],data:months.map(m=>sum(ACTS.filter(a=>dateOf(a).startsWith(m)&&grp(a)===s),hrs))}))},options:{maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{maxTicksLimit:14}},y:{stacked:true,title:{display:true,text:'uren'}}}}});
 const yrs={};ACTS.forEach(a=>{const y=dateOf(a).slice(0,4);(yrs[y]??={n:0,k:0,h:0,c:0});yrs[y].n++;yrs[y].k+=km(a);yrs[y].h+=hrs(a);yrs[y].c+=a.elevationGain||0});
 document.getElementById('years').innerHTML='<tr><th>Jaar</th><th>Act.</th><th>Km</th><th>Uren</th><th>Hm</th></tr>'+Object.keys(yrs).sort().reverse().map(y=>`<tr><td>${y}</td><td>${yrs[y].n}</td><td>${fmt(yrs[y].k)}</td><td>${fmt(yrs[y].h)}</td><td>${fmt(yrs[y].c)}</td></tr>`).join('');
-const cnt={};ACTS.forEach(a=>cnt[a.type||'other']=(cnt[a.type||'other']||0)+1);
-const topS=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
-new Chart('sports',{type:'bar',data:{labels:topS.map(t=>t[0]),datasets:[{data:topS.map(t=>t[1]),backgroundColor:'#2b3fe0'}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}});
-const runs=ACTS.filter(a=>sp(a)==='Run'&&km(a)>1.6&&a.averageSpeed>0);
-new Chart('pace',{type:'scatter',data:{datasets:[{data:runs.map(a=>({x:new Date(dateOf(a)).getTime(),y:1000/a.averageSpeed/60,km:km(a),hr:a.averageHR})),backgroundColor:'rgba(43,63,224,.55)',pointRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${new Date(c.raw.x).toLocaleDateString('nl-NL')} · ${c.raw.km.toFixed(1)} km · ${c.raw.y.toFixed(2)} min/km · HR ${c.raw.hr??'-'}`}}},scales:{x:{type:'linear',ticks:{callback:v=>new Date(v).toLocaleDateString('nl-NL',{month:'short',year:'2-digit'})}},y:{reverse:true,title:{display:true,text:'min/km'}}}}});
+const gc=GROUPS.map(g=>[g,ACTS.filter(a=>grp(a)===g).length]);
+new Chart('sports',{type:'bar',data:{labels:gc.map(t=>t[0]),datasets:[{data:gc.map(t=>t[1]),backgroundColor:gc.map(t=>COL[t[0]])}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+// cumulatief
+const cs=document.getElementById('cs'),cm=document.getElementById('cm');cs.innerHTML='<option value="">Alle sporten</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');
+let cumChart;function cum(){const g=cs.value,m=cm.value,f=m==='h'?hrs:km;const ys=Object.keys(yrs).sort().slice(-8);
+ const ds=ys.map((y,i)=>{const arr=new Array(366).fill(0);ACTS.filter(a=>dateOf(a).startsWith(y+'-')&&(!g||grp(a)===g)).forEach(a=>{const d=new Date(dateOf(a)),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);arr[doy-1]+=f(a)});
+  let s=0;const lim=+y===thisY?Math.floor((Date.now()-new Date(thisY,0,0))/864e5):366;return{label:y,data:arr.slice(0,lim).map(v=>s+=v),borderColor:PAL[i%PAL.length],borderWidth:+y===thisY?3:1.3,pointRadius:0}});
+ cumChart?.destroy();cumChart=new Chart('cum',{type:'line',data:{labels:Array.from({length:366},(_, i)=>i+1),datasets:ds},options:{maintainAspectRatio:false,scales:{x:{ticks:{maxTicksLimit:12,callback:(v,i)=>new Date(2001,0,i+1).toLocaleDateString('nl-NL',{month:'short'})}},y:{title:{display:true,text:m==='h'?'uren':'km'}}},interaction:{mode:'nearest',intersect:false}}})}
+cs.onchange=cm.onchange=cum;cum();
+// records
+const row=(l,v,a)=>`<tr><td>${l}</td><td>${v}</td><td>${a?dateOf(a):''}</td></tr>`;
+const best=(list,f,dir=1)=>list.reduce((b,a)=>(b==null||(f(a)-f(b))*dir>0)?a:b,null);
+const runs=ACTS.filter(a=>isRun(a)&&km(a)>1.6&&speed(a)>0);let h='';
+[[5,'Snelste run ≥ 5 km'],[10,'Snelste run ≥ 10 km'],[21,'Snelste run ≥ 21 km']].forEach(([d,l])=>{const b=best(runs.filter(a=>km(a)>=d),pace,-1);if(b)h+=row(l,`${mmss(pace(b))} /km · ${km(b).toFixed(1)} km`,b)});
+const lr=best(runs,km),mc=best(runs,a=>a.elevationGain||0);
+h+=lr?row('Langste run',km(lr).toFixed(1)+' km',lr):'';h+=mc?row('Meeste hoogtemeters (run)',fmt(mc.elevationGain||0)+' m',mc):'';
+document.getElementById('rec_run').innerHTML=h||'<tr><td>Geen runs</td></tr>';
+const rides=ACTS.filter(a=>grp(a)==='Fietsen'),lrd=best(rides,km),lt=best(ACTS,hrs),lw=best(ACTS.filter(a=>grp(a)==='Wandelen'),km),bm=best(ACTS,a=>a.elevationGain||0);
+document.getElementById('rec_oth').innerHTML=(lrd?row('Langste fietsrit',km(lrd).toFixed(1)+' km',lrd):'')+(lw?row('Langste wandeling',km(lw).toFixed(1)+' km',lw):'')+(lt?row('Langste activiteit',hm(hrs(lt))+' uur · '+grp(lt),lt):'')+(bm?row('Meeste hoogtemeters',fmt(bm.elevationGain||0)+' m',bm):'');
+new Chart('pace',{type:'scatter',data:{datasets:[{data:runs.map(a=>({x:new Date(dateOf(a)).getTime(),y:pace(a),km:km(a),hr:a.averageHR})),backgroundColor:'rgba(43,63,224,.55)',pointRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${new Date(c.raw.x).toLocaleDateString('nl-NL')} · ${c.raw.km.toFixed(1)} km · ${mmss(c.raw.y)} /km · HR ${c.raw.hr?Math.round(c.raw.hr):'-'}`}}},scales:{x:{type:'linear',ticks:{callback:v=>new Date(v).toLocaleDateString('nl-NL',{month:'short',year:'2-digit'})}},y:{reverse:true,min:3,max:9,title:{display:true,text:'min/km'}}}}});
+// kalender-heatmap
+const perDay={};ACTS.forEach(a=>perDay[dateOf(a)]=(perDay[dateOf(a)]||0)+hrs(a));
+let hh='';Object.keys(yrs).sort().reverse().forEach(y=>{const j=new Date(+y,0,1),off=(j.getDay()+6)%7,n=(+y%4==0)?366:365;let c='<i style="visibility:hidden"></i>'.repeat(off);
+ for(let i=0;i<n;i++){const d=new Date(+y,0,1+i),s=d.toLocaleDateString('sv-SE'),v=perDay[s]||0,l=v===0?'':v<.5?'l1':v<1?'l2':v<2?'l3':'l4';c+=`<i class="${l}" title="${s}: ${v?hm(v)+' uur':'rust'}"></i>`}
+ hh+=`<div class="hy"><b>${y}</b><div class="hg">${c}</div></div>`});document.getElementById('heat').innerHTML=hh;
+// lijst
+const fs=document.getElementById('fs'),fy=document.getElementById('fy'),q=document.getElementById('q'),more=document.getElementById('more');let shown=100;
+fs.innerHTML='<option value="">Alle sporten</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');
+fy.innerHTML='<option value="">Alle jaren</option>'+Object.keys(yrs).sort().reverse().map(y=>`<option>${y}</option>`).join('');
+function list(){const t=q.value.toLowerCase();const L=ACTS.filter(a=>(!fs.value||grp(a)===fs.value)&&(!fy.value||dateOf(a).startsWith(fy.value))&&(!t||(a.name||'').toLowerCase().includes(t))).reverse();
+ document.getElementById('list').innerHTML='<tr><th>Datum</th><th>Sport</th><th>Naam</th><th>Afstand</th><th>Tijd</th><th>Tempo</th><th>HR</th></tr>'+L.slice(0,shown).map(a=>`<tr><td>${dateOf(a)}</td><td>${grp(a)}</td><td>${a.name||''}</td><td>${km(a)?km(a).toFixed(1)+' km':'-'}</td><td>${hm(hrs(a))}</td><td>${isRun(a)?mmss(pace(a)):'-'}</td><td>${a.averageHR?Math.round(a.averageHR):'-'}</td></tr>`).join('');
+ more.style.display=L.length>shown?'':'none';more.textContent=`Toon meer (${L.length-shown} te gaan)`}
+q.oninput=fs.onchange=fy.onchange=()=>{shown=100;list()};more.onclick=()=>{shown+=200;list()};list();
+// gezondheid
 const days=Object.keys(DAILY).sort();
 function weekly(key,scale=1){const w={};days.forEach(d=>{const v=DAILY[d][key];if(v==null)return;const dt=new Date(d);dt.setDate(dt.getDate()-((dt.getDay()+6)%7));const k=dt.toISOString().slice(0,10);(w[k]??=[]).push(v*scale)});const ks=Object.keys(w).sort();return{labels:ks,data:ks.map(k=>w[k].reduce((a,b)=>a+b,0)/w[k].length)}}
 const H=[['stress','Stress (0-100)','#4b3fd0',1],['bbHigh','Body Battery piek','#2fae6b',1],['intensity','Intensiteitsminuten per dag','#e0a010',1],['hrv','HRV (nacht, ms)','#e8581c',1],['sleepSec','Slaap (uren)','#2b3fe0',1/3600],['restHR','Rusthartslag','#7a40d0',1],['steps','Stappen per dag','#2fae6b',1]];
