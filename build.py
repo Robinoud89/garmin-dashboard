@@ -80,6 +80,8 @@ acts.sort(key=lambda x: x["startTimeLocal"])
 
 # --- dagwaarden
 daily = {}
+from datetime import timedelta
+RECENT = (datetime.now(timezone.utc) - timedelta(days=21)).strftime("%Y-%m-%d")
 def leaf(path): return path.rsplit(".", 1)[-1]
 def first(leaves, names):
     for p, v in leaves.items():
@@ -115,11 +117,34 @@ for name, ranges in raw["ranges"].items():
                     setd(d, f, it.get(k))
                 setd(d, "sleepHR", it.get("avgHeartRate"))
                 setd(d, "sleepScore", at(lv, ".sleepScores.overall.value"))
+                setd(d, "awk", it.get("awakeCount"))
+                setd(d, "sst", it.get("avgSleepStress"))
+                setd(d, "sresp", it.get("averageRespirationValue"))
+                for f, k in (("bed", "sleepStartTimestampLocal"), ("wake", "sleepEndTimestampLocal")):
+                    ms = it.get(k)
+                    if isinstance(ms, (int, float)):
+                        t = datetime.fromtimestamp(ms / 1000, timezone.utc)
+                        m = t.hour * 60 + t.minute
+                        if f == "bed" and m >= 720: m -= 1440
+                        setd(d, f, m)
+                setd(d, "snB", at(lv, ".sleepNeed.baseline"))
+                setd(d, "snA", at(lv, ".sleepNeed.actual"))
+                setd(d, "nsA", at(lv, ".nextSleepNeed.actual"))
+                if str(d)[:10] >= RECENT:
+                    sn = it.get("sleepNeed") or {}
+                    for f, v in (("sf", it.get("sleepScoreFeedback")), ("si", it.get("sleepScoreInsight")), ("sp", it.get("sleepScorePersonalizedInsight")), ("nf", sn.get("feedback")), ("nt", sn.get("trainingFeedback")), ("nh", sn.get("hrvAdjustment")), ("nl", sn.get("sleepHistoryAdjustment"))):
+                        if isinstance(v, str) and v: setd(d, f, v)
             elif name == "hrv":
                 setd(d, "hrv", first(lv, ("lastNightAvg", "weeklyAvg")))
+                if isinstance(it.get("status"), str): setd(d, "hrvSt", it["status"])
+                setd(d, "hrv5", it.get("lastNight5MinHigh"))
+                _bl = it.get("baseline") if isinstance(it.get("baseline"), dict) else {}
+                setd(d, "hrvLo", _bl.get("balancedLow")); setd(d, "hrvHi", _bl.get("balancedUpper"))
+                if str(d)[:10] >= RECENT and isinstance(it.get("feedbackPhrase"), str): setd(d, "hrvF", it["feedbackPhrase"])
             elif name == "bodybattery":
                 vals = [e[1] for e in (it.get("bodyBatteryValuesArray") or []) if isinstance(e, list) and len(e) > 1 and isinstance(e[1], (int, float))]
                 if vals: setd(d, "bbHigh", max(vals))
+                setd(d, "bbCh", it.get("charged")); setd(d, "bbDr", it.get("drained"))
 daily = dict(sorted(daily.items()))
 
 det = {}
