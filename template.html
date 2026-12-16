@@ -24,9 +24,11 @@ h1{font-size:24px;margin:0;font-weight:650}.sub{color:var(--mute);font-size:12.5
 .lab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .big{font-size:28px;font-weight:650;margin-top:4px;letter-spacing:-.01em}.big small{font-size:12.5px;color:var(--mute);font-weight:400}
 .dl{font-size:12px;margin-top:2px;color:var(--mute)}.up{color:var(--rec)}.dn{color:var(--bad)}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.mt{color:var(--mute);opacity:.8}
+.stat{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}.stat div.r{display:flex;gap:10px;align-items:center;font-size:14px}.dot{width:9px;height:9px;border-radius:50%;flex:none}
 .spark{display:block;margin-top:6px;width:100%;height:30px}
 h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:22px 2px 10px;font-weight:600}
-.chart{height:220px;margin-top:8px}.tall{height:300px;margin-top:8px}
+.chart{height:220px;margin-top:8px}.tall{height:250px;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}td:first-child,th:first-child{text-align:left}
 .tl td:nth-child(2),.tl th:nth-child(2),.tl td:nth-child(3),.tl th:nth-child(3){text-align:left}.tl td:nth-child(3){white-space:normal;max-width:240px}
 .flags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -40,7 +42,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
 .more{margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;color:var(--ink);cursor:pointer}
 .sc{overflow-x:auto;overflow-y:hidden}.clk{cursor:pointer}.clk:hover td{background:#17202c}.mo{position:fixed;inset:0;background:rgba(5,8,12,.82);z-index:20;overflow:auto;padding:20px}.mo[hidden]{display:none}.mb{max-width:980px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
 .empty{color:var(--mute);padding:20px 4px}.page{display:none}.page.on{display:block}
-@media(max-width:760px){nav{top:auto;width:auto;right:0;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:6px;justify-content:space-around}.logo,nav .foot{display:none}nav a{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 8px}main{margin-left:0;padding:16px 14px 90px}.two{grid-template-columns:1fr}}
+@media(max-width:760px){.g3,.g4{grid-template-columns:repeat(2,1fr)}nav{top:auto;width:auto;right:0;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:6px;justify-content:space-around}.logo,nav .foot{display:none}nav a{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 8px}main{margin-left:0;padding:16px 14px 90px}.two{grid-template-columns:1fr}}
 </style></head><body>
 <nav><div class="logo"><i></i>Garmin</div>
 <a data-p="overzicht">◎ <span>Overzicht</span></a><a data-p="hardlopen">➚ <span>Hardlopen</span></a><a data-p="training">▤ <span>Training</span></a><a data-p="kracht">◼ <span>Kracht</span></a><a data-p="herstel">☾ <span>Herstel</span></a><a data-p="activiteiten">☰ <span>Activiteiten</span></a>
@@ -49,10 +51,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
 <div id="warn"></div>
 <div class="head"><div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
 <div class="tools"><div class="pills" id="pills"></div><a class="btn" href="__REFRESH__" target="_blank" rel="noopener">↻ Vernieuwen</a></div></div>
-<section class="page" id="p-overzicht"><div class="flags" id="flags"></div><div class="grid" id="o_tiles"></div><div class="grid" id="o_health"></div>
+<section class="page" id="p-overzicht"><div id="flags"></div><h2>Training</h2><div class="grid g4" id="o_tiles"></div><h2>Herstel</h2><div class="grid g3" id="o_health"></div>
  <div class="card"><div class="lab">Uren per week, per sport</div><div class="tall"><canvas id="o_week"></canvas></div></div>
  <h2>Recente activiteiten</h2><div class="card"><table class="tl" id="o_recent"></table></div></section>
-<section class="page" id="p-hardlopen"><div class="grid" id="r_tiles"></div>
+<section class="page" id="p-hardlopen"><div class="grid g3" id="r_tiles"></div>
  <div class="two"><div class="card"><div class="lab">Kilometers per week</div><div class="chart"><canvas id="r_km"></canvas></div></div><div class="card"><div class="lab">Gemiddeld tempo per week (min/km)</div><div class="chart"><canvas id="r_pace"></canvas></div></div></div>
  <div class="card"><div class="lab">Elke run: tempo (min/km)</div><div class="tall"><canvas id="r_sc"></canvas></div></div>
  <div class="card" id="vocard" style="margin-bottom:12px"><div class="lab">VO2max</div><div class="chart"><canvas id="r_vo"></canvas></div></div>
@@ -64,10 +66,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
  <div class="two" style="margin-top:12px"><div class="card"><div class="lab">Intensiteitsminuten per week</div><div class="chart"><canvas id="t_int"></canvas></div></div><div class="card"><div class="lab">Aantal per sport</div><div class="chart"><canvas id="t_sports"></canvas></div></div></div>
  <h2>Jaren vergelijken</h2><div class="card"><div class="ctl"><select id="cs"></select><select id="cm"><option value="h">Uren</option><option value="k">Kilometers</option></select></div><div class="lab">Cumulatief per jaar</div><div class="tall"><canvas id="cum"></canvas></div></div>
  <h2>Per jaar</h2><div class="card"><table id="years"></table></div></section>
-<section class="page" id="p-kracht"><div class="grid" id="k_tiles"></div>
+<section class="page" id="p-kracht"><div class="grid g4" id="k_tiles"></div>
  <div class="two"><div class="card"><div class="lab">Sessies per week</div><div class="chart"><canvas id="k_wk"></canvas></div></div><div class="card"><div class="lab">Gemiddelde sessieduur (min)</div><div class="chart"><canvas id="k_dur"></canvas></div></div></div>
  <h2>Recente sessies</h2><div class="card"><table class="tl" id="k_list"></table></div></section>
-<section class="page" id="p-herstel"><div class="flags" id="flags2"></div><div class="two" id="h_charts"></div><div id="h_none" class="empty"></div></section>
+<section class="page" id="p-herstel"><div id="flags2"></div><div class="two" id="h_charts"></div><div id="h_none" class="empty"></div></section>
 <section class="page" id="p-activiteiten"><div class="card"><div class="ctl"><input id="q" placeholder="Zoek op naam…"><select id="fs"></select><select id="fy"></select></div><table class="tl" id="list"></table><button class="more" id="more">Toon meer</button></div>
  <h2>Kalender</h2><div class="card heat" id="heat"></div></section>
 </main>
@@ -93,7 +95,7 @@ const pace=a=>speed(a)>0?1000/speed(a)/60:null,mmss=p=>{if(p==null)return'-';let
 const fmt=(n,d=0)=>(+n).toLocaleString('nl-NL',{maximumFractionDigits:d,minimumFractionDigits:d}),hm=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0');
 const isRun=a=>grp(a)==='Hardlopen',sum=(l,f)=>l.reduce((s,a)=>s+f(a),0),avg=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
 const days=Object.keys(DAILY).sort();
-let R=30,PAGE='overzicht',charts=[];
+let R=90,PAGE='overzicht',charts=[];
 const $=id=>document.getElementById(id);
 const inR=s=>!R||s>=ago(R),inP=s=>R&&s>=ago(2*R)&&s<ago(R);
 Chart.defaults.color='#7d8b9a';Chart.defaults.borderColor='#1f2a38';Chart.defaults.font.family='-apple-system,Segoe UI,sans-serif';Chart.defaults.font.size=11;
@@ -110,8 +112,8 @@ function bucketsIn(){if(R!==0)return weeksIn(rangeFrom()).filter(w=>w>=wk(rangeF
 function spark(vals,color){const v=vals.filter(x=>x!=null);if(v.length<3)return'';const mn=Math.min(...v),mx=Math.max(...v),w=120,h=30,n=v.length;
  const pts=v.map((x,i)=>`${(i/(n-1)*w).toFixed(1)},${(h-3-(mx===mn?.5:(x-mn)/(mx-mn))*(h-6)).toFixed(1)}`).join(' ');
  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="1.6" points="${pts}"/></svg>`}
-function tile(lab,val,unit,cur,prev,good,sp,color){let d='';if(cur!=null&&prev!=null&&prev!==0){const p=(cur-prev)/Math.abs(prev)*100,c=good===0||Math.abs(p)<.5?'':((p>0)===(good>0)?'up':'dn');d=`<div class="dl ${c}">${p>=0?'▲':'▼'} ${fmt(Math.abs(p),1)}% t.o.v. vorige periode</div>`}
- return `<div class="card"><div class="lab">${lab}</div><div class="big">${val} <small>${unit}</small></div>${d}${sp?spark(sp,color||'#2dd4bf'):''}</div>`}
+function tile(lab,val,unit,cur,prev,good,sp,color){let d='';if(cur!=null&&prev!=null&&prev!==0){const p=(cur-prev)/Math.abs(prev)*100,c=good===0||Math.abs(p)<.5?'':((p>0)===(good>0)?'up':'dn');d=`<div class="dl ${c}">${p>=0?'▲':'▼'} ${fmt(Math.abs(p),0)}% <span class="mt">vs vorige periode</span></div>`}
+ return `<div class="card" style="border-top:2px solid ${(color||'#2dd4bf')}66"><div class="lab">${lab}</div><div class="big">${val} <small>${unit}</small></div>${d}${sp?spark(sp,color||'#2dd4bf'):''}</div>`}
 // dagelijkse waarden
 function dv(key,scale=1,pred=inR){return days.filter(d=>pred(d)&&DAILY[d][key]!=null).map(d=>({d,v:DAILY[d][key]*scale}))}
 function dtile(lab,key,unit,good,color,scale=1,dec=0){const c=dv(key,scale),p=dv(key,scale,inP);if(!c.length)return'';
@@ -127,11 +129,11 @@ function flags(){const f=[];const last=(k,n,off=0)=>days.filter(d=>d>=ago(n+off)
  const h7=last('hrv',7),h60=last('hrv',60);if(h7.length>=3&&h60.length>=20){const a=avg(h7),b=avg(h60);f.push(a<b*.9?['bad',`HRV ${fmt(a)} ms, onder je 60-daagse basislijn (${fmt(b)} ms)`]:['ok',`HRV ${fmt(a)} ms, rond je basislijn (${fmt(b)} ms)`])}
  const r7=last('restHR',7),r30=last('restHR',30);if(r7.length>=3&&r30.length>=10){const a=avg(r7),b=avg(r30);f.push(a>b+3?['bad',`Rusthartslag ${fmt(a)}, hoger dan je 30-daags gemiddelde (${fmt(b)})`]:['ok',`Rusthartslag ${fmt(a)}, normaal (30 dagen: ${fmt(b)})`])}
  const s3=last('sleepSec',3).filter(x=>x>0);if(s3.length>=2){const a=avg(s3)/3600;f.push(a<6?['warn',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`]:['ok',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`])}
- const h=f.map(x=>`<div class="flag ${x[0]}">${x[1]}</div>`).join('');$('flags').innerHTML=h;$('flags2').innerHTML=h}
+ const DC={ok:'#34d399',warn:'#fbbf24',bad:'#f87171'};const h=f.length?`<div class="card stat"><div class="lab">Status nu</div>${f.map(x=>`<div class="r"><span class="dot" style="background:${DC[x[0]]}"></span>${x[1]}</div>`).join('')}</div>`:'';$('flags').innerHTML=h;$('flags2').innerHTML=h}
 // pagina's
 function overzicht(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));
  const wkS=(l,f)=>{const m={};l.forEach(a=>m[bk(dateOf(a))]=(m[bk(dateOf(a))]||0)+f(a));return bucketsIn().map(w=>m[w]||0)};
- $('o_tiles').innerHTML=tile('Activiteiten',fmt(c.length),'',c.length,p.length,1,wkS(c,()=>1),'#2dd4bf')+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),1,wkS(c,km),'#60a5fa')+tile('Tijd',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),1,wkS(c,hrs),'#fbbf24')+tile('Hoogtemeters',fmt(sum(c,a=>a.elevationGain||0)),'m',sum(c,a=>a.elevationGain||0),sum(p,a=>a.elevationGain||0),1,wkS(c,a=>a.elevationGain||0),'#fb923c');
+ $('o_tiles').innerHTML=tile('Activiteiten',fmt(c.length),'',c.length,p.length,0,wkS(c,()=>1),'#2dd4bf')+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),0,wkS(c,km),'#60a5fa')+tile('Tijd',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),0,wkS(c,hrs),'#fbbf24')+tile('Hoogtemeters',fmt(sum(c,a=>a.elevationGain||0)),'m',sum(c,a=>a.elevationGain||0),sum(p,a=>a.elevationGain||0),0,wkS(c,a=>a.elevationGain||0),'#fb923c');
  $('o_health').innerHTML=dtile('Rusthartslag','restHR','bpm',-1,'#60a5fa')+dtile('HRV','hrv','ms',1,'#34d399')+dtile('Slaap','sleepSec','uur',1,'#a78bfa',1/3600,1)+dtile('Stress','stress','',-1,'#fb923c')+dtile('Body Battery (piek)','bbHigh','',1,'#34d399')+dtile('Stappen','steps','per dag',1,'#2dd4bf');
  const ws=bucketsIn();
  mk('o_week',{type:'bar',data:{labels:ws,datasets:GROUPS.map(g=>({label:g,backgroundColor:COL[g],data:ws.map(w=>sum(c.filter(a=>bk(dateOf(a))===w&&grp(a)===g),hrs))}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:12}},y:{stacked:true}}}});
