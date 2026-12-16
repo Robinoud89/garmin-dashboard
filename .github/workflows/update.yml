@@ -2,7 +2,7 @@ name: Update dashboard
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 6 * * *"   # elke dag ~07:17/08:17 Nederlandse tijd
+    - cron: "17 */3 * * *"   # tijdelijk elke 3 uur tot alle details binnen zijn
 permissions:
   contents: write
   pages: write
@@ -22,6 +22,12 @@ jobs:
           GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
           DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
         run: python fetch.py
+      - name: Details ophalen
+        continue-on-error: true
+        env:
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
+        run: python fetch_details.py
       - name: Dashboard bouwen
         env:
           DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
@@ -30,7 +36,7 @@ jobs:
         continue-on-error: true
         run: |
           git config user.name "dashboard-bot"; git config user.email "bot@users.noreply.github.com"
-          git add data/raw.enc
+          git add data/raw.enc data/details.enc
           git diff --cached --quiet || (git commit -m "Data bijgewerkt" && git push)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
