@@ -47,8 +47,8 @@ new Chart('monthly',{type:'bar',data:{labels:months,datasets:Object.keys(COL).ma
 const yrs={};ACTS.forEach(a=>{const y=dateOf(a).slice(0,4);(yrs[y]??={n:0,k:0,h:0,c:0});yrs[y].n++;yrs[y].k+=km(a);yrs[y].h+=hrs(a);yrs[y].c+=a.elevationGain||0});
 document.getElementById('years').innerHTML='<tr><th>Jaar</th><th>Act.</th><th>Km</th><th>Uren</th><th>Hm</th></tr>'+Object.keys(yrs).sort().reverse().map(y=>`<tr><td>${y}</td><td>${yrs[y].n}</td><td>${fmt(yrs[y].k)}</td><td>${fmt(yrs[y].h)}</td><td>${fmt(yrs[y].c)}</td></tr>`).join('');
 const cnt={};ACTS.forEach(a=>cnt[a.type||'other']=(cnt[a.type||'other']||0)+1);
-const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
-new Chart('sports',{type:'bar',data:{labels:top.map(t=>t[0]),datasets:[{data:top.map(t=>t[1]),backgroundColor:'#2b3fe0'}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+const topS=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
+new Chart('sports',{type:'bar',data:{labels:topS.map(t=>t[0]),datasets:[{data:topS.map(t=>t[1]),backgroundColor:'#2b3fe0'}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}});
 const runs=ACTS.filter(a=>sp(a)==='Run'&&km(a)>1.6&&a.averageSpeed>0);
 new Chart('pace',{type:'scatter',data:{datasets:[{data:runs.map(a=>({x:new Date(dateOf(a)).getTime(),y:1000/a.averageSpeed/60,km:km(a),hr:a.averageHR})),backgroundColor:'rgba(43,63,224,.55)',pointRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${new Date(c.raw.x).toLocaleDateString('nl-NL')} · ${c.raw.km.toFixed(1)} km · ${c.raw.y.toFixed(2)} min/km · HR ${c.raw.hr??'-'}`}}},scales:{x:{type:'linear',ticks:{callback:v=>new Date(v).toLocaleDateString('nl-NL',{month:'short',year:'2-digit'})}},y:{reverse:true,title:{display:true,text:'min/km'}}}}});
 const days=Object.keys(DAILY).sort();
