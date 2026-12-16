@@ -2,23 +2,23 @@
 """Leest data/raw.enc, normaliseert, bouwt een met wachtwoord versleutelde site/index.html."""
 import os, json, base64
 from pathlib import Path
-from datetime import date
-# --- schema-diagnose (alleen sleutelnamen en typen, geen waarden)
-def _shape(x, d=0):
-    if isinstance(x, dict):
-        return {k: _shape(v, d+1) for k, v in list(x.items())[:40]} if d < 3 else 'dict'
-    if isinstance(x, list):
-        return [_shape(x[0], d+1)] if x and d < 3 else 'list'
-    return type(x).__name__
-print('SCHEMA activities', json.dumps(_shape(next(iter(raw['activities'].values()))) if raw['activities'] else None))
-for _n, _rs in raw['ranges'].items():
-    print('SCHEMA', _n, len(_rs), json.dumps(_shape(next(iter(_rs.values()), None))))
-time, timezone
+from datetime import datetime, timezone
 from crypto_util import decrypt, encrypt
 
 PW = os.environ["DASH_PASSWORD"]
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
 raw = json.loads(decrypt(json.loads(Path("data/raw.enc").read_text()), PW))
+
+# --- schema-diagnose (alleen sleutelnamen en typen, geen waarden)
+def _shape(x, d=0):
+    if isinstance(x, dict):
+        return {k: _shape(v, d+1) for k, v in list(x.items())[:40]} if d < 3 else "dict"
+    if isinstance(x, list):
+        return [_shape(x[0], d+1)] if x and d < 3 else "list"
+    return type(x).__name__
+print("SCHEMA activities", json.dumps(_shape(next(iter(raw["activities"].values()))) if raw["activities"] else None))
+for _n, _rs in raw["ranges"].items():
+    print("SCHEMA", _n, len(_rs), json.dumps(_shape(next(iter(_rs.values()), None))))
 
 def pick(d, *keys):
     for k in keys:
