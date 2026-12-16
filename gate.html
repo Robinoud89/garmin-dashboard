@@ -1,0 +1,14 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title>
+<style>body{font:16px -apple-system,sans-serif;background:#f6f4ef;display:grid;place-items:center;height:100vh;margin:0}form{background:#fff;padding:24px;border-radius:12px;border:1px solid #e6e2d8;display:grid;gap:10px;width:min(320px,90vw)}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #ccc}button{background:#1d1d1f;color:#fff}#e{color:#c00;min-height:1.2em;font-size:14px}</style></head><body>
+<form id="f"><b>Wachtwoord</b><input id="p" type="password" autocomplete="current-password" autofocus><button>Openen</button><div id="e"></div></form>
+<script>
+const B=__BLOB__;const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open(pw){
+ const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(B.salt),iterations:B.iter,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(B.iv)},k,b(B.ct));
+ document.open();document.write(new TextDecoder().decode(pt));document.close();
+}
+f.onsubmit=async e=>{e.preventDefault();try{await open(p.value);try{localStorage.setItem('dp',p.value)}catch{}}catch{document.getElementById('e').textContent='Onjuist wachtwoord'}};
+try{const s=localStorage.getItem('dp');if(s)open(s).catch(()=>{})}catch{}
+</script></body></html>
