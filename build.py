@@ -134,6 +134,18 @@ for _k, _v in (det.get("extra") or {}).items():
         _g = _it.get("generic") if isinstance(_it, dict) else None
         if isinstance(_g, dict) and _g.get("vo2MaxValue"): setd(_g.get("calendarDate"), "vo2", _g["vo2MaxValue"])
 daily = dict(sorted(daily.items()))
+def _walk(x):
+    if isinstance(x, dict):
+        yield x
+        for v in x.values(): yield from _walk(v)
+    elif isinstance(x, list):
+        for v in x: yield from _walk(v)
+HRZ = None
+_c = [d for d in _walk(det.get("hrz")) if all(isinstance(d.get(f"zone{i}Floor"), (int, float)) for i in range(1, 6))]
+if _c:
+    _p = next((d for d in _c if str(d.get("sport", "")).upper() == "RUNNING"), None) or next((d for d in _c if str(d.get("sport", "")).upper() == "DEFAULT"), _c[0])
+    HRZ = [_p[f"zone{i}Floor"] for i in range(1, 6)] + [_p.get("maxHeartRateUsed") or 0]
+print("HRZ:", "gevonden" if HRZ else "niet gevonden", json.dumps(_shape(det.get("hrz")))[:500] if det.get("hrz") is not None else "geen data")
 DET = {}
 for k, v in (det.get("acts") or {}).items():
     if not isinstance(v, dict): continue
@@ -150,7 +162,7 @@ for _k, _v in (det.get("extra") or {}).items():
 
 tpl = Path("template.html").read_text()
 refresh = f"https://github.com/{REPO}/actions/workflows/update.yml" if REPO else "#"
-inner = tpl.replace("__ACTS__", json.dumps(acts)).replace("__DAILY__", json.dumps(daily)).replace("__REFRESH__", refresh).replace("__BUILT__", str(int(datetime.now(timezone.utc).timestamp() * 1000))).replace("__DET__", json.dumps(DET, separators=(",", ":")))
+inner = tpl.replace("__ACTS__", json.dumps(acts)).replace("__DAILY__", json.dumps(daily)).replace("__REFRESH__", refresh).replace("__BUILT__", str(int(datetime.now(timezone.utc).timestamp() * 1000))).replace("__DET__", json.dumps(DET, separators=(",", ":"))).replace("__HRZ__", json.dumps(HRZ))
 
 blob = encrypt(inner.encode(), PW)
 gate = Path("gate.html").read_text().replace("__BLOB__", json.dumps(blob))
