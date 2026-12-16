@@ -45,6 +45,11 @@ _it = next(iter_items(_s), None) if _s is not None else None
 if isinstance(_it, dict):
     print("LEAVES summaries", json.dumps(sorted({p for p, _ in flat(_it)})))
 
+_sl = next(iter(raw["ranges"].get("sleep", {}).values()), None)
+_si = next(iter_items(_sl), None) if _sl is not None else None
+if isinstance(_si, dict):
+    print("LEAVES sleepScores", json.dumps(sorted(p for p, _ in flat(_si) if p.startswith(".sleepScores"))))
+
 # --- activiteiten
 acts = []
 for a in raw["activities"].values():
@@ -65,6 +70,11 @@ for a in raw["activities"].values():
         "elevationGain": pick(a, "elevationGain", "totalElevationGainInMeters"),
         "averageHR": pick(a, "averageHR", "averageHeartRateInBeatsPerMinute"),
         "averageSpeed": pick(a, "averageSpeed", "averageSpeedInMetersPerSecond"),
+        "sets": a.get("totalSets"),
+        "cal": a.get("calories"),
+        "te": a.get("aerobicTrainingEffect"),
+        "maxHR": a.get("maxHR"),
+        "ex": [{k: s.get(k) for k in ("category", "sets", "reps", "volume", "maxWeight")} for s in (a.get("summarizedExerciseSets") or []) if isinstance(s, dict)] or None,
     })
 acts.sort(key=lambda x: x["startTimeLocal"])
 
@@ -74,6 +84,9 @@ def leaf(path): return path.rsplit(".", 1)[-1]
 def first(leaves, names):
     for p, v in leaves.items():
         if leaf(p) in names and v >= 0: return v
+def at(lv, p):
+    v = lv.get(p)
+    return v if v is not None and v >= 0 else None
 def setd(d, field, v):
     if d and v is not None: daily.setdefault(str(d)[:10], {})[field] = v
 for name, ranges in raw["ranges"].items():
@@ -83,17 +96,25 @@ for name, ranges in raw["ranges"].items():
             d = pick(it, "calendarDate", "date", "day")
             lv = dict(flat(it))
             if name == "summaries":
-                setd(d, "stress", first(lv, ("averageStressLevel", "avgStressLevel")))
-                setd(d, "restHR", first(lv, ("restingHeartRate", "restingHeartRateInBeatsPerMinute")))
-                setd(d, "steps", first(lv, ("steps", "totalSteps")))
-                setd(d, "bbHigh", first(lv, ("highestValue", "bodyBatteryHighestValue", "highest", "maxValue")))
-                mi = sum(v for p, v in lv.items() if "oderate" in leaf(p) and "inute" in leaf(p))
-                vi = sum(v for p, v in lv.items() if "igorous" in leaf(p) and "inute" in leaf(p))
+                setd(d, "stress", first(lv, ("averageStressLevel", "avgStressLevel", "avgLevel")))
+                setd(d, "restHR", at(lv, ".heartRate.restingValue"))
+                setd(d, "steps", at(lv, ".movement.steps.value"))
+                setd(d, "bbHigh", at(lv, ".bodyBattery.maxValue"))
+                setd(d, "resp", at(lv, ".respiration.avgValue"))
+                setd(d, "floors", at(lv, ".movement.floorsAscended.value"))
+                hy = at(lv, ".hydration.consumedInMl")
+                if hy: setd(d, "hydr", hy)
+                mi = lv.get(".intensityMinutes.moderate", 0) or 0
+                vi = lv.get(".intensityMinutes.vigorous", 0) or 0
                 if mi or vi: setd(d, "intensity", mi + 2 * vi)
             elif name == "stress":
                 setd(d, "stress", first(lv, ("overallStressLevel", "averageStressLevel")))
             elif name == "sleep":
                 setd(d, "sleepSec", first(lv, ("sleepTimeSeconds", "durationInSeconds")))
+                for f, k in (("deep", "deepSleepSeconds"), ("light", "lightSleepSeconds"), ("rem", "remSleepSeconds"), ("awake", "awakeSleepSeconds")):
+                    setd(d, f, it.get(k))
+                setd(d, "sleepHR", it.get("avgHeartRate"))
+                setd(d, "sleepScore", at(lv, ".sleepScores.overall.value"))
             elif name == "hrv":
                 setd(d, "hrv", first(lv, ("lastNightAvg", "weeklyAvg")))
             elif name == "bodybattery":
