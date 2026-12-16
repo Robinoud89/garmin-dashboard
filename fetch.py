@@ -25,17 +25,26 @@ fresh = not starts
 deep = covered > target and not raw.get("history_done")
 start = end - timedelta(days=RECENT)
 
-with PersonalApiAuthenticator() as a:
-    token = a.obtain_token(KEY)
+token = None
+for _t in range(5):
+    try:
+        with PersonalApiAuthenticator() as a:
+            token = a.obtain_token(KEY)
+        break
+    except Exception as ex:
+        print("token poging", _t + 1, "mislukt:", str(ex)[:120]); time.sleep(10 * (_t + 1))
+if token is None: sys.exit("Geen token kunnen krijgen")
 client = GarminPersonalApiClient(token.access_token)
 
 errors = []
 def call(name, fn, s, e):
-    try:
-        return fn(s.isoformat(), e.isoformat())
-    except Exception as ex:
-        errors.append(f"{name} {s}..{e}: {ex}")
-        return None
+    for _t in range(3):
+        try:
+            return fn(s.isoformat(), e.isoformat())
+        except Exception as ex:
+            if _t == 2: errors.append(f"{name} {s}..{e}: {str(ex)[:100]}")
+            else: time.sleep(3 * (_t + 1))
+    return None
 
 def has_items(x):
     if isinstance(x, list): return any(has_items(i) or isinstance(i, (int, float, str)) for i in x) if x else False
@@ -78,10 +87,14 @@ if deep:
 acts = raw["activities"]
 offset = 0
 while time.time() - T0 < BUDGET + 240:
-    try:
-        batch = client.search_activities(start=offset, limit=50)
-    except Exception as ex:
-        errors.append(f"activities offset {offset}: {ex}"); break
+    batch = None
+    for _t in range(3):
+        try:
+            batch = client.search_activities(start=offset, limit=50); break
+        except Exception as ex:
+            if _t == 2: errors.append(f"activities offset {offset}: {str(ex)[:100]}")
+            else: time.sleep(3 * (_t + 1))
+    if batch is None: break
     items = batch if isinstance(batch, list) else (batch.get("activities") or batch.get("items") or batch.get("content") or [])
     if not items: break
     new = 0
@@ -96,4 +109,4 @@ if acts:
 
 RAW.write_text(json.dumps(encrypt(json.dumps(raw).encode(), PW)))
 print(f"activiteiten: {len(acts)} · fouten: {len(errors)}")
-for e in errors[:20]: print("  ", e)
+for e in errors[:20]: print("  ", e[:160])
