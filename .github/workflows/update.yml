@@ -11,7 +11,6 @@ concurrency: { group: dashboard, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,6 +27,7 @@ jobs:
           DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
         run: python build.py
       - name: Versleutelde data bewaren
+        continue-on-error: true
         run: |
           git config user.name "dashboard-bot"; git config user.email "bot@users.noreply.github.com"
           git add data/raw.enc
@@ -35,5 +35,19 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - name: Even wachten tot de upload zichtbaar is
+        run: sleep 20
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Tweede poging na pauze
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
