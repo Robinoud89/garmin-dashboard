@@ -55,6 +55,8 @@ for a in raw["activities"].values():
         start = datetime.fromtimestamp(a["startTimeInSeconds"] + (a.get("startTimeOffsetInSeconds") or 0), timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     dur = pick(a, "duration", "durationInSeconds", "elapsedDuration")
     acts.append({
+        "id": a.get("activityId"),
+        "name": a.get("activityName") or "",
         "type": str(typ).lower(),
         "startTimeLocal": str(start or ""),
         "distance": pick(a, "distance", "distanceInMeters"),
@@ -101,7 +103,7 @@ daily = dict(sorted(daily.items()))
 
 tpl = Path("template.html").read_text()
 refresh = f"https://github.com/{REPO}/actions/workflows/update.yml" if REPO else "#"
-inner = tpl.replace("__ACTS__", json.dumps(acts)).replace("__DAILY__", json.dumps(daily)).replace("__REFRESH__", refresh)
+inner = tpl.replace("__ACTS__", json.dumps(acts)).replace("__DAILY__", json.dumps(daily)).replace("__REFRESH__", refresh).replace("__BUILT__", str(int(datetime.now(timezone.utc).timestamp() * 1000)))
 
 blob = encrypt(inner.encode(), PW)
 gate = Path("gate.html").read_text().replace("__BLOB__", json.dumps(blob))
