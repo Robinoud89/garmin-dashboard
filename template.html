@@ -3,26 +3,26 @@
 <title>Garmin dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <style>
-:root{--bg:#0a0e13;--side:#0d1219;--card:#121923;--card2:#17202c;--line:#1f2a38;--ink:#e6edf3;--mute:#7d8b9a;--acc:#2dd4bf;--sleep:#a78bfa;--hr:#60a5fa;--stress:#fb923c;--rec:#34d399;--bad:#f87171;--warn:#fbbf24}
+:root{--bg:#0f141b;--side:#121821;--card:#171e29;--card2:#1e2734;--line:#26303e;--ink:#e9eef4;--mute:#8996a6;--acc:#5fd0c4;--sleep:#a78bfa;--hr:#60a5fa;--stress:#fb923c;--rec:#34d399;--bad:#f87171;--warn:#fbbf24}
 *{box-sizing:border-box}html{color-scheme:dark}
-body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#10253a 0,transparent 60%),var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Inter,sans-serif}
+body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#18273a 0,transparent 60%),var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Inter,sans-serif}
 nav{position:fixed;left:0;top:0;bottom:0;width:208px;background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;z-index:5}
 .logo{font-weight:700;font-size:15px;letter-spacing:.02em;margin:2px 8px 16px;display:flex;align-items:center;gap:8px}.logo i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
 nav a{color:var(--mute);text-decoration:none;padding:9px 12px;border-radius:9px;display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px}
 nav a:hover{background:var(--card);color:var(--ink)}nav a.on{background:var(--card2);color:var(--acc)}
 nav .foot{margin-top:auto;font-size:11px;color:var(--mute);padding:8px}
-main{margin-left:208px;padding:22px 26px 40px;max-width:1280px}
+main{margin-left:208px;padding:28px 36px 56px;max-width:1360px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 h1{font-size:24px;margin:0;font-weight:650}.sub{color:var(--mute);font-size:12.5px;margin-top:2px}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pills{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
 .pills button{background:none;border:0;color:var(--mute);padding:6px 11px;border-radius:7px;font:inherit;cursor:pointer;font-size:13px}.pills button.on{background:var(--card2);color:var(--acc)}
 .btn{background:var(--acc);color:#04201c;text-decoration:none;padding:8px 13px;border-radius:9px;font-weight:600;font-size:13px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:12px}
-.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-bottom:12px}
-.card{background:linear-gradient(180deg,var(--card),#0f151d);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:12px}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
 .lab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
-.big{font-size:28px;font-weight:650;margin-top:4px;letter-spacing:-.01em}.big small{font-size:12.5px;color:var(--mute);font-weight:400}
+.big{font-size:34px;font-weight:600;margin-top:6px;letter-spacing:-.01em}.big small{font-size:12.5px;color:var(--mute);font-weight:400}
 .dl{font-size:12px;margin-top:2px;color:var(--mute)}.up{color:var(--rec)}.dn{color:var(--bad)}
 .g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.mt{color:var(--mute);opacity:.8}
 .stat{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}.stat div.r{display:flex;gap:10px;align-items:center;font-size:14px}.dot{width:9px;height:9px;border-radius:50%;flex:none}
@@ -30,7 +30,8 @@ h1{font-size:24px;margin:0;font-weight:650}.sub{color:var(--mute);font-size:12.5
 .sl{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:8px}.sl svg{flex:none}.stg{flex:1;min-width:170px}.sbar{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;margin:0 0 10px}.sbar i{display:block;height:100%}.srow{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}.srow b{font-weight:600}.sq{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px}
 .gl{margin-top:12px}.gl .gh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.gl .gh span{color:var(--mute)}.gb{position:relative;height:9px;background:var(--card2);border-radius:6px;overflow:visible}.gb i{display:block;height:100%;border-radius:6px}.gb u{position:absolute;top:-3px;width:2px;height:15px;background:#e5e7eb;opacity:.7}
 .spark{display:block;margin-top:6px;width:100%;height:30px}
-h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:22px 2px 10px;font-weight:600}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:32px 2px 12px;font-weight:600}h2.first{margin-top:6px}#pbox{display:flex;gap:8px;align-items:center}
+.dt summary{cursor:pointer;color:var(--mute);padding:10px 2px;font-size:13px}.dt[open] summary{margin-bottom:8px}select.on{border-color:var(--acc);color:var(--acc)}.vj{color:var(--mute)}th.c{text-align:center}
 .chart{height:220px;margin-top:8px}.tall{height:250px;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}td:first-child,th:first-child{text-align:left}
 .tl td:nth-child(2),.tl th:nth-child(2),.tl td:nth-child(3),.tl th:nth-child(3){text-align:left}.tl td:nth-child(3){white-space:normal;max-width:240px}
@@ -48,35 +49,40 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
 @media(max-width:760px){.g3,.g4{grid-template-columns:repeat(2,1fr)}nav{top:auto;width:auto;right:0;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:6px;justify-content:space-around}.logo,nav .foot{display:none}nav a{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 8px}main{margin-left:0;padding:16px 14px 90px}.two{grid-template-columns:1fr}}
 </style></head><body>
 <nav><div class="logo"><i></i>Garmin</div>
-<a data-p="overzicht">◎ <span>Overzicht</span></a><a data-p="hardlopen">➚ <span>Hardlopen</span></a><a data-p="training">▤ <span>Training</span></a><a data-p="kracht">◼ <span>Kracht</span></a><a data-p="voetbal">● <span>Voetbal</span></a><a data-p="slapen">☾ <span>Slapen</span></a><a data-p="herstel">♥ <span>Herstel</span></a><a data-p="activiteiten">☰ <span>Activiteiten</span></a>
+<a data-p="overzicht">◎ <span>Overzicht</span></a><a data-p="hardlopen">➚ <span>Hardlopen</span></a><a data-p="training">▤ <span>Training</span></a><a data-p="kracht">◼ <span>Kracht</span></a><a data-p="voetbal">● <span>Voetbal</span></a><a data-p="gezondheid">♥ <span>Gezondheid</span></a><a data-p="activiteiten">☰ <span>Activiteiten</span></a>
 <div class="foot" id="foot"></div></nav>
 <main>
 <div id="warn"></div>
 <div class="head"><div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
-<div class="tools"><div class="pills" id="pills"></div><a class="btn" href="__REFRESH__" target="_blank" rel="noopener">↻ Vernieuwen</a></div></div>
-<section class="page" id="p-overzicht"><div class="two eq"><div id="flags"></div><div id="sl1"></div></div><h2>Training</h2><div class="grid g4" id="o_tiles"></div><h2>Herstel</h2><div class="grid g3" id="o_health"></div>
- <div class="card"><div class="lab">Uren per week, per sport</div><div class="tall"><canvas id="o_week"></canvas></div></div>
+<div class="tools"><div id="pbox"><div class="pills" id="pills"></div><select id="sy"></select><select id="sm"></select></div><a class="btn" href="__REFRESH__" target="_blank" rel="noopener">↻ Vernieuwen</a></div></div>
+<section class="page" id="p-overzicht"><h2 class="first">Vandaag</h2><div class="grid g4" id="vd1"></div><div class="grid g3" id="vd2"></div>
+ <h2>Dit jaar tegenover vorig jaar</h2><div class="card"><div class="sc"><table id="yt"></table></div></div>
+ <h2 id="volh">Trainingsvolume</h2><div class="grid g4" id="o_tiles"></div>
+ <div class="card"><div class="lab">Uren per <span class="gu">week</span>, per sport</div><div class="tall"><canvas id="o_week"></canvas></div></div>
  <h2>Recente activiteiten</h2><div class="card"><table class="tl" id="o_recent"></table><button class="more" id="o_more">Toon meer</button></div></section>
 <section class="page" id="p-hardlopen"><div class="grid g3" id="r_tiles"></div>
- <div class="two"><div class="card"><div class="lab">Kilometers per week</div><div class="chart"><canvas id="r_km"></canvas></div></div><div class="card"><div class="lab">Gemiddeld tempo per week (min/km)</div><div class="chart"><canvas id="r_pace"></canvas></div></div></div>
+ <div class="two"><div class="card"><div class="lab">Kilometers per <span class="gu">week</span></div><div class="chart"><canvas id="r_km"></canvas></div></div><div class="card"><div class="lab">Gemiddeld tempo per <span class="gu">week</span> (min/km)</div><div class="chart"><canvas id="r_pace"></canvas></div></div></div>
  <div class="card"><div class="lab">Elke run: tempo (min/km)</div><div class="tall"><canvas id="r_sc"></canvas></div></div>
  <div class="card" id="vocard" style="margin-bottom:12px"><div class="lab">VO2max</div><div class="chart"><canvas id="r_vo"></canvas></div></div>
- <div class="card" id="zcard"><div class="lab">Hartslagzones per week (minuten)</div><div class="chart"><canvas id="r_z"></canvas></div><div class="sub" id="znote"></div></div>
+ <div class="card" id="zcard"><div class="lab">Hartslagzones per <span class="gu">week</span> (minuten)</div><div class="chart"><canvas id="r_z"></canvas></div><div class="sub" id="znote"></div></div>
  <h2>Records (alle jaren)</h2><div class="two"><div class="card"><table id="rec_run"></table></div><div class="card"><table id="rec_oth"></table></div></div>
  <h2>Recente runs (klik voor route en splits)</h2><div class="card"><table class="tl" id="r_list"></table><button class="more" id="r_more">Toon meer</button></div></section>
 <section class="page" id="p-training"><div class="grid" id="t_tiles"></div>
  <div class="card"><div class="lab">Uren per maand, per sport</div><div class="tall"><canvas id="t_month"></canvas></div></div>
- <div class="two" style="margin-top:12px"><div class="card"><div class="lab">Intensiteitsminuten per week</div><div class="chart"><canvas id="t_int"></canvas></div></div><div class="card"><div class="lab">Aantal per sport</div><div class="chart"><canvas id="t_sports"></canvas></div></div></div>
+ <div class="two" style="margin-top:12px"><div class="card"><div class="lab">Intensiteitsminuten</div><div class="chart"><canvas id="t_int"></canvas></div></div><div class="card"><div class="lab">Aantal per sport</div><div class="chart"><canvas id="t_sports"></canvas></div></div></div>
  <h2>Jaren vergelijken</h2><div class="card"><div class="ctl"><select id="cs"></select><select id="cm"><option value="h">Uren</option><option value="k">Kilometers</option></select></div><div class="lab">Cumulatief per jaar</div><div class="tall"><canvas id="cum"></canvas></div></div>
  <h2>Per jaar</h2><div class="card"><table id="years"></table></div></section>
 <section class="page" id="p-kracht"><div class="grid g4" id="k_tiles"></div>
- <div class="two"><div class="card"><div class="lab">Sessies per week</div><div class="chart"><canvas id="k_wk"></canvas></div></div><div class="card"><div class="lab">Gemiddelde sessieduur (min)</div><div class="chart"><canvas id="k_dur"></canvas></div></div></div>
+ <div class="two"><div class="card"><div class="lab">Sessies per <span class="gu">week</span></div><div class="chart"><canvas id="k_wk"></canvas></div></div><div class="card"><div class="lab">Gemiddelde sessieduur (min)</div><div class="chart"><canvas id="k_dur"></canvas></div></div></div>
  <h2>Recente sessies</h2><div class="card"><table class="tl" id="k_list"></table><button class="more" id="k_more">Toon meer</button></div></section>
 <section class="page" id="p-voetbal"><div class="grid g4" id="v_tiles"></div>
- <div class="two"><div class="card"><div class="lab">Sessies per week</div><div class="chart"><canvas id="v_wk"></canvas></div></div><div class="card"><div class="lab">Gemiddelde sessieduur (min)</div><div class="chart"><canvas id="v_dur"></canvas></div></div></div>
+ <div class="two"><div class="card"><div class="lab">Sessies per <span class="gu">week</span></div><div class="chart"><canvas id="v_wk"></canvas></div></div><div class="card"><div class="lab">Gemiddelde sessieduur (min)</div><div class="chart"><canvas id="v_dur"></canvas></div></div></div>
  <h2>Recente sessies</h2><div class="card"><table class="tl" id="v_list"></table><button class="more" id="v_more">Toon meer</button></div></section>
-<section class="page" id="p-slapen"><div class="two eq"><div id="sl3"></div><div id="coach"></div></div><div class="grid g3" id="s_tiles"></div><div class="two" id="s_charts"></div><div id="s_none" class="empty"></div></section>
-<section class="page" id="p-herstel"><div class="two eq"><div id="sl2"></div><div id="goal2"></div></div><div id="flags2"></div><div class="two" id="h_charts"></div><div id="h_none" class="empty"></div></section>
+<section class="page" id="p-gezondheid"><h2 class="first">Vannacht</h2><div class="two eq"><div id="g_ring"></div><div id="g_coach"></div></div>
+ <div class="two eq"><div id="g_flags"></div><div id="g_goals"></div></div>
+ <h2 id="gth">Gemiddelden</h2><div class="grid g3" id="g_tiles"></div>
+ <h2>Trends</h2><div class="two" id="g_main"></div>
+ <details class="dt"><summary>Meer details</summary><div class="two" id="g_more"></div></details><div id="g_none" class="empty"></div></section>
 <section class="page" id="p-activiteiten"><div class="card"><div class="ctl"><input id="q" placeholder="Zoek op naam…"><select id="fs"></select><select id="fy"></select></div><table class="tl" id="list"></table><button class="more" id="more">Toon meer</button></div>
  <h2>Kalender</h2><div class="card heat" id="heat"></div></section>
 </main>
@@ -102,20 +108,30 @@ const pace=a=>speed(a)>0?1000/speed(a)/60:null,mmss=p=>{if(p==null)return'-';let
 const fmt=(n,d=0)=>(+n).toLocaleString('nl-NL',{maximumFractionDigits:d,minimumFractionDigits:d}),hm=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0');
 const isRun=a=>grp(a)==='Hardlopen',sum=(l,f)=>l.reduce((s,a)=>s+f(a),0),avg=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
 const days=Object.keys(DAILY).sort();
-let R=90,PAGE='overzicht',charts=[];
+let R=90,SY='',SM='',PAGE='overzicht',charts=[];
+let PF=null,PT=todayS,PL=0,QF=null,QT=null;
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dstr(d)};
+const eom=(y,m)=>dstr(new Date(y,m,0,12));
+function setPer(){QF=null;
+ if(SY){const y=+SY;if(SM){const m=+SM;PF=`${SY}-${SM}-01`;PT=eom(y,m);QF=m===1?`${y-1}-12-01`:`${SY}-${String(m-1).padStart(2,'0')}-01`}else{PF=`${SY}-01-01`;PT=`${SY}-12-31`;QF=`${y-1}-01-01`}if(PT>todayS)PT=todayS}
+ else if(R){PF=ago(R);PT=todayS}else{PF=null;PT=todayS}
+ PL=PF?Math.round((new Date(PT)-new Date(PF))/864e5)+1:0;
+ if(PF){if(!QF)QF=addD(PF,-PL);QT=addD(QF,PL-1);const e=addD(PF,-1);if(QT>e)QT=e}else{QF=QT=null}}
+const GR=()=>!PF?'m':PL<=35?'d':'w';
+const MN=['Januari','Februari','Maart','April','Mei','Juni','Juli','Augustus','September','Oktober','November','December'];
+const perLabel=()=>SY?(SM?MN[+SM-1]+' ':'')+SY:R===7?'laatste 7 dagen':R===30?'laatste 30 dagen':R===90?'laatste 90 dagen':'alle jaren';
 const $=id=>document.getElementById(id);
-const inR=s=>!R||s>=ago(R),inP=s=>R&&s>=ago(2*R)&&s<ago(R);
-Chart.defaults.color='#7d8b9a';Chart.defaults.borderColor='#1f2a38';Chart.defaults.font.family='-apple-system,Segoe UI,sans-serif';Chart.defaults.font.size=11;
-Chart.defaults.plugins.legend.labels.boxWidth=10;Chart.defaults.plugins.tooltip.backgroundColor='#0a0e13';Chart.defaults.plugins.tooltip.borderColor='#1f2a38';Chart.defaults.plugins.tooltip.borderWidth=1;
+const inR=s=>(!PF||s>=PF)&&s<=PT,inP=s=>!!QF&&s>=QF&&s<=QT;
+Chart.defaults.color='#8996a6';Chart.defaults.borderColor='#26303e';Chart.defaults.font.family='-apple-system,Segoe UI,sans-serif';Chart.defaults.font.size=11;
+Chart.defaults.plugins.legend.labels.boxWidth=10;Chart.defaults.plugins.tooltip.backgroundColor='#0f141b';Chart.defaults.plugins.tooltip.borderColor='#26303e';Chart.defaults.plugins.tooltip.borderWidth=1;
 function mk(id,cfg){const el=$(id);if(!el)return;cfg.options=Object.assign({maintainAspectRatio:false,animation:false},cfg.options||{});
  const box=el.parentElement;let sc=box.parentElement;if(!sc.classList.contains('sc')){sc=document.createElement('div');sc.className='sc';box.parentNode.insertBefore(sc,box);sc.appendChild(box)}
- const n=(cfg.data.labels||[]).length,wide=R===0&&n>36&&cfg.type!=='scatter'&&cfg.options.indexAxis!=='y';box.style.width=wide?n*16+'px':'';box.style.minWidth=wide?'100%':'';
+ const n=(cfg.data.labels||[]).length,wide=GR()==='m'&&n>36&&cfg.type!=='scatter'&&cfg.options.indexAxis!=='y';box.style.width=wide?n*16+'px':'';box.style.minWidth=wide?'100%':'';
  charts.push(new Chart(el,cfg));if(wide)sc.scrollLeft=sc.scrollWidth}
 function wk(s){const d=new Date(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return dstr(d)}
-function weeksIn(from){const a=from||(ACTS[0]?dateOf(ACTS[0]):todayS);const out=[];let d=new Date(wk(a));const e=new Date(todayS);while(d<=e){out.push(dstr(d));d.setDate(d.getDate()+7)}return out}
-const rangeFrom=()=>R?ago(R):null;
-const bk=d=>R===0?d.slice(0,7):wk(d);
-function bucketsIn(){if(R!==0)return weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()));const out=[],a=ACTS[0]?dateOf(ACTS[0]):todayS,e=todayS.slice(0,7);let y=+a.slice(0,4),m=+a.slice(5,7);for(;;){const k=y+'-'+String(m).padStart(2,'0');out.push(k);if(k>=e)break;m++;if(m>12){m=1;y++}}return out}
+function weeksIn(from,to){const out=[];let d=new Date(wk(from));const e=new Date(to);while(d<=e){out.push(dstr(d));d.setDate(d.getDate()+7)}return out}
+const bk=d=>GR()==='m'?d.slice(0,7):GR()==='d'?d:wk(d);
+function bucketsIn(){const g=GR();if(g==='d'){const o=[];for(let d=PF;d<=PT;d=addD(d,1))o.push(d);return o}if(g==='w')return weeksIn(PF,PT);const out=[],a=ACTS[0]?dateOf(ACTS[0]):todayS,e=todayS.slice(0,7);let y=+a.slice(0,4),m=+a.slice(5,7);for(;;){const k=y+'-'+String(m).padStart(2,'0');out.push(k);if(k>=e)break;m++;if(m>12){m=1;y++}}return out}
 function spark(vals,color){const v=vals.filter(x=>x!=null);if(v.length<3)return'';const mn=Math.min(...v),mx=Math.max(...v),w=120,h=30,n=v.length;
  const pts=v.map((x,i)=>`${(i/(n-1)*w).toFixed(1)},${(h-3-(mx===mn?.5:(x-mn)/(mx-mn))*(h-6)).toFixed(1)}`).join(' ');
  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="1.6" points="${pts}"/></svg>`}
@@ -126,12 +142,18 @@ function dv(key,scale=1,pred=inR){return days.filter(d=>pred(d)&&DAILY[d][key]!=
 function dtile(lab,key,unit,good,color,scale=1,dec=0){const c=dv(key,scale),p=dv(key,scale,inP);if(!c.length)return'';
  const a=avg(c.map(x=>x.v)),b=p.length?avg(p.map(x=>x.v)):null;return tile(lab,fmt(a,dec),unit,a,b,good,c.map(x=>x.v),color)}
 // samengevatte reeks (dag of week gemiddelde)
-function series(key,scale=1){const c=dv(key,scale);if(!c.length)return null;if(R&&R<=120)return{labels:c.map(x=>x.d.slice(5)),data:c.map(x=>x.v)};
+function series(key,scale=1){const c=dv(key,scale);if(!c.length)return null;if(PF&&PL<=120)return{labels:c.map(x=>x.d.slice(5)),data:c.map(x=>x.v)};
  const w={};c.forEach(x=>(w[bk(x.d)]??=[]).push(x.v));const ks=Object.keys(w).sort();return{labels:ks,data:ks.map(k=>avg(w[k]))}}
 // waarschuwing + vlaggen
 const ageD=(Date.now()-BUILT)/864e5,lastD=ACTS.length?(Date.now()-new Date(dateOf(ACTS[ACTS.length-1])))/864e5:999;
 const wm=[];if(ageD>2.5)wm.push(`De laatste update is ${Math.floor(ageD)} dagen geleden. Controleer de Garmin-sleutel (die verloopt na maximaal een jaar) of start een vernieuwing.`);else if(lastD>30)wm.push(`De laatste activiteit is ${Math.floor(lastD)} dagen geleden.`);
 $('warn').innerHTML=wm.map(m=>`<div class="warnbar">⚠️ ${m}</div>`).join('');
+const NLR=[[/highly recovering/,'Zeer herstellende slaap.'],[/long and deep/,'Lange, diepe slaap.'],[/long and refreshing/,'Lange, verfrissende slaap.'],[/long and continuous/,'Lange, ononderbroken slaap.'],[/long but not enough rem/,'Lang geslapen, maar te weinig REM-slaap.'],[/long but not enough deep/,'Lang geslapen, maar te weinig diepe slaap.'],[/not enough rem/,'Te weinig REM-slaap.'],[/not enough deep/,'Te weinig diepe slaap.'],[/optimal structure/,'Optimale slaapstructuur.'],[/restorative/,'Herstellende slaap.'],[/refreshing/,'Verfrissende slaap.'],[/continuous/,'Ononderbroken slaap.'],[/deep/,'Veel diepe slaap.'],[/short/,'Te korte slaap.'],[/late bed/,'Te laat naar bed gegaan.'],[/fragmented|restless|interrupted/,'Onrustige slaap.'],[/stressful/,'Stressvolle slaap.']];
+const NLI=[[/stress pos.*restful day/,'Weinig stress en een rustige dag hielpen je slaap.'],[/stress pos/,'Weinig stress overdag hielp je slaap.'],[/stress neg/,'Stress overdag verstoorde je slaap.'],[/restful day/,'Een rustige dag ervoor hielp je slaap.'],[/active day/,'Een actieve dag ervoor beïnvloedde je slaap.'],[/stressful day/,'Een stressvolle dag ervoor verstoorde je slaap.']];
+const nlm=(t,L)=>{if(!t)return null;t=String(t).replace(/_/g,' ').toLowerCase();for(const [q,v] of L)if(q.test(t))return v;return null};
+const NLW={'no change':'ongewijzigd',increased:'hoger',increasing:'stijgend',decreased:'lager',decreasing:'dalend',maintaining:'ongewijzigd',balanced:'in balans',unbalanced:'uit balans',low:'laag',poor:'slecht'};
+const nlw=t=>t?NLW[String(t).replace(/_/g,' ').toLowerCase()]||null:null;
+const nlHrv=t=>{t=String(t||'').toLowerCase();return /unbalanced/.test(t)?'Je HRV wijkt af van je normale bereik.':/balanced/.test(t)?'Je HRV zit in je normale bereik.':/low|poor/.test(t)?'Je HRV is laag.':null};
 function cards(){
  const dur=s=>`${Math.floor(s/3600)}u ${String(Math.round(s%3600/60)).padStart(2,'0')}m`;
  let html='';const ld=days.filter(d=>DAILY[d].sleepSec>0).pop();
@@ -139,35 +161,57 @@ function cards(){
   const st=[['Diep',x.deep,'#818cf8'],['REM',x.rem,'#c084fc'],['Licht',x.light,'#60a5fa'],['Wakker',x.awake,'#fb923c']].filter(a=>a[1]>0);const sm=st.reduce((t,a)=>t+a[1],0)||1;
   html=`<div class="card"><div class="lab">Slaap · nacht van ${ld}</div><div class="sl"><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" fill="none" stroke="#1c2633" stroke-width="11"/><circle cx="65" cy="65" r="52" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(C*fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 65 65)"/><text x="65" y="68" text-anchor="middle" fill="#e5e7eb" font-size="${sc!=null?30:22}" font-weight="650">${sc!=null?sc:dur(tot)}</text><text x="65" y="88" text-anchor="middle" fill="#8b98a8" font-size="11">${sc!=null?'score · '+dur(tot):'totaal'}</text></svg>
   <div class="stg">${st.length?`<div class="sbar">${st.map(a=>`<i style="width:${a[1]/sm*100}%;background:${a[2]}"></i>`).join('')}</div>${st.map(a=>`<div class="srow"><span><span class="sq" style="background:${a[2]}"></span>${a[0]}</span><b>${dur(a[1])} <span class="mt" style="font-weight:400">${Math.round(a[1]/sm*100)}%</span></b></div>`).join('')}`:'<div class="mt">Geen slaapfasen beschikbaar</div>'}</div></div></div>`}
- ['sl1','sl2','sl3'].forEach(i=>{if($(i))$(i).innerHTML=html});
-const pr=t=>{t=String(t).replace(/_/g,' ').toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1)},dh=q=>fmt(q>1000?q/3600:q/60,1)+' uur',tm=q=>{q=((q%1440)+1440)%1440;return String(Math.floor(q/60)).padStart(2,'0')+':'+String(q%60).padStart(2,'0')};
- if($('coach')){const x=ld?DAILY[ld]:null,R2=[];
+ ['g_ring'].forEach(i=>{if($(i))$(i).innerHTML=html});
+const dh=q=>fmt(q>1000?q/3600:q/60,1)+' uur',tm=q=>{q=((q%1440)+1440)%1440;return String(Math.floor(q/60)).padStart(2,'0')+':'+String(q%60).padStart(2,'0')};
+ if($('g_coach')){const x=ld?DAILY[ld]:null,R2=[];
   if(x){if(x.bed!=null&&x.wake!=null)R2.push(['Geslapen',`${tm(x.bed)} – ${tm(x.wake)}`]);
    if(x.snA||x.snB)R2.push(['Slaapbehoefte vannacht',dh(x.snA||x.snB)+(x.snB&&x.snA&&x.snB!==x.snA?` <span class="mt">(basis ${dh(x.snB)})</span>`:'')]);
    if(x.nsA)R2.push(['Slaapbehoefte komende nacht',dh(x.nsA)]);
-   [['sf','Garmin-feedback'],['si','Inzicht'],['sp','Persoonlijk inzicht'],['nf','Slaapadvies'],['nt','Trainingseffect op slaap'],['nh','HRV-effect'],['nl','Slaapgeschiedenis']].forEach(([k,l])=>{if(x[k])R2.push([l,pr(x[k])])})}
+   const f1=nlm(x.sf,NLR),f2=nlm(x.sp,NLI)||nlm(x.si,NLI),f3=nlw(x.nf);
+   if(f1)R2.push(['Slaapfeedback',f1]);if(f2)R2.push(['Invloed van je dag',f2]);if(f3)R2.push(['Slaapbehoefte t.o.v. basis',f3[0].toUpperCase()+f3.slice(1)]);
+   const ad=[['training',nlw(x.nt)],['HRV',nlw(x.nh)],['slaapgeschiedenis',nlw(x.nl)]].filter(a=>a[1]).map(a=>a[0]+': '+a[1]);if(ad.length)R2.push(['Aanpassingen',ad.join(' · ')])}
   const hd=days.filter(d=>DAILY[d].hrvSt).pop();
-  if(hd){const y=DAILY[hd];R2.push(['HRV-status',pr(y.hrvSt)+(y.hrvLo&&y.hrvHi?` <span class="mt">(basislijn ${y.hrvLo}–${y.hrvHi} ms)</span>`:'')]);if(y.hrvF)R2.push(['HRV-advies',pr(y.hrvF)])}
-  $('coach').innerHTML=R2.length?`<div class="card"><div class="lab">Slaapcoach · van Garmin</div>${R2.map(r=>`<div class="srow" style="gap:14px"><span class="mt">${r[0]}</span><b style="text-align:right">${r[1]}</b></div>`).join('')}</div>`:''}
+  if(hd){const y=DAILY[hd],hs=nlw(y.hrvSt);if(hs)R2.push(['HRV-status',hs[0].toUpperCase()+hs.slice(1)+(y.hrvLo&&y.hrvHi?` <span class="mt">(basislijn ${y.hrvLo}–${y.hrvHi} ms)</span>`:'')]);const ha=nlHrv(y.hrvF||y.hrvSt);if(ha)R2.push(['HRV-advies',ha])}
+  $('g_coach').innerHTML=R2.length?`<div class="card"><div class="lab">Slaapcoach · van Garmin</div>${R2.map(r=>`<div class="srow" style="gap:18px;padding:6px 0"><span class="mt">${r[0]}</span><b style="text-align:right">${r[1]}</b></div>`).join('')}</div>`:''}
  const g=[],wk=days.filter(d=>d>=ago(7));
  const im=wk.map(d=>DAILY[d].intensity).filter(v=>v!=null);if(im.length)g.push(['Intensieve minuten (7 dagen)',im.reduce((a,b)=>a+b,0),150,'min','#2dd4bf','Garmin-richtlijn 150 min per week']);
  const sl=days.filter(d=>d>=ago(7)&&DAILY[d].sleepSec>0).map(d=>DAILY[d].sleepSec/3600);if(sl.length>=3)g.push(['Slaap, gemiddeld per nacht',avg(sl),8,'uur','#a78bfa','richtlijn 8 uur']);
  const stp=days.filter(d=>d>=ago(7)&&DAILY[d].steps>0).map(d=>DAILY[d].steps);if(stp.length>=3)g.push(['Stappen, gemiddeld per dag',avg(stp),10000,'','#60a5fa','richtlijn 10.000']);
  const bb=days.filter(d=>d>=ago(7)&&DAILY[d].bbHigh!=null).map(d=>DAILY[d].bbHigh);if(bb.length>=3)g.push(['Body Battery, gemiddelde piek',avg(bb),100,'','#34d399','maximaal 100']);
- if($('goal2'))$('goal2').innerHTML=g.length?`<div class="card"><div class="lab">Doelen · laatste 7 dagen</div>${g.map(a=>{const p=Math.min(100,a[1]/a[2]*100);return `<div class="gl"><div class="gh"><b>${a[0]}</b><span>${fmt(a[1],a[3]==='uur'?1:0)}${a[3]?' '+a[3]:''} · ${a[5]}</span></div><div class="gb"><i style="width:${p}%;background:${a[4]}"></i></div></div>`}).join('')}</div>`:''}
+ if($('g_goals'))$('g_goals').innerHTML=g.length?`<div class="card"><div class="lab">Doelen · laatste 7 dagen</div>${g.map(a=>{const p=Math.min(100,a[1]/a[2]*100);return `<div class="gl"><div class="gh"><b>${a[0]}</b><span>${fmt(a[1],a[3]==='uur'?1:0)}${a[3]?' '+a[3]:''} · ${a[5]}</span></div><div class="gb"><i style="width:${p}%;background:${a[4]}"></i></div></div>`}).join('')}</div>`:''}
 function flags(){const f=[];const last=(k,n,off=0)=>days.filter(d=>d>=ago(n+off)&&d<ago(off)&&DAILY[d][k]!=null).map(d=>DAILY[d][k]);
  const h7=last('hrv',7),h60=last('hrv',60);if(h7.length>=3&&h60.length>=20){const a=avg(h7),b=avg(h60);f.push(a<b*.9?['bad',`HRV ${fmt(a)} ms, onder je 60-daagse basislijn (${fmt(b)} ms)`]:['ok',`HRV ${fmt(a)} ms, rond je basislijn (${fmt(b)} ms)`])}
  const r7=last('restHR',7),r30=last('restHR',30);if(r7.length>=3&&r30.length>=10){const a=avg(r7),b=avg(r30);f.push(a>b+3?['bad',`Rusthartslag ${fmt(a)}, hoger dan je 30-daags gemiddelde (${fmt(b)})`]:['ok',`Rusthartslag ${fmt(a)}, normaal (30 dagen: ${fmt(b)})`])}
  const s3=last('sleepSec',3).filter(x=>x>0);if(s3.length>=2){const a=avg(s3)/3600;f.push(a<6?['warn',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`]:['ok',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`])}
- const DC={ok:'#34d399',warn:'#fbbf24',bad:'#f87171'};const h=f.length?`<div class="card stat"><div class="lab">Status nu</div>${f.map(x=>`<div class="r"><span class="dot" style="background:${DC[x[0]]}"></span>${x[1]}</div>`).join('')}</div>`:'';$('flags').innerHTML=h;$('flags2').innerHTML=h}
+ const DC={ok:'#34d399',warn:'#fbbf24',bad:'#f87171'};const h=f.length?`<div class="card stat"><div class="lab">Status nu</div>${f.map(x=>`<div class="r"><span class="dot" style="background:${DC[x[0]]}"></span>${x[1]}</div>`).join('')}</div>`:'';$('g_flags').innerHTML=h}
 // pagina's
-function overzicht(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));
+function overzicht(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));vandaag();jaar();
  const wkS=(l,f)=>{const m={};l.forEach(a=>m[bk(dateOf(a))]=(m[bk(dateOf(a))]||0)+f(a));return bucketsIn().map(w=>m[w]||0)};
  $('o_tiles').innerHTML=tile('Activiteiten',fmt(c.length),'',c.length,p.length,0,wkS(c,()=>1),'#2dd4bf')+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),0,wkS(c,km),'#60a5fa')+tile('Tijd',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),0,wkS(c,hrs),'#fbbf24')+tile('Hoogtemeters',fmt(sum(c,a=>a.elevationGain||0)),'m',sum(c,a=>a.elevationGain||0),sum(p,a=>a.elevationGain||0),0,wkS(c,a=>a.elevationGain||0),'#fb923c');
- $('o_health').innerHTML=dtile('Rusthartslag','restHR','bpm',-1,'#60a5fa')+dtile('HRV','hrv','ms',1,'#34d399')+dtile('Slaap','sleepSec','uur',1,'#a78bfa',1/3600,1)+dtile('Stress','stress','',-1,'#fb923c')+dtile('Body Battery (piek)','bbHigh','',1,'#34d399')+dtile('Stappen','steps','per dag',1,'#2dd4bf');
  const ws=bucketsIn();
  mk('o_week',{type:'bar',data:{labels:ws,datasets:GROUPS.map(g=>({label:g,backgroundColor:COL[g],data:ws.map(w=>sum(c.filter(a=>bk(dateOf(a))===w&&grp(a)===g),hrs))}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:12}},y:{stacked:true}}}});
  pager('o_recent','o_more',ACTS.slice().reverse(),8)}
+const MON=d=>new Date(d+'T12:00:00').toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
+function lastv(k){for(let i=days.length-1;i>=0;i--){const v=DAILY[days[i]][k];if(v!=null&&(k!=='sleepSec'||v>0))return{v,d:days[i]}}return null}
+function vk(lab,o,txt,unit,color,sub){const old=o&&o.d<ago(1);return `<div class="card" style="border-top:2px solid ${color}55"><div class="lab">${lab}</div><div class="big">${o?txt:'–'} <small>${o?unit:''}</small></div><div class="dl">${!o?'geen meting':old?'laatste meting '+MON(o.d):(sub||'&nbsp;')}</div></div>`}
+function vandaag(){
+ const sl=lastv('sleepScore'),sd=lastv('sleepSec'),hv=lastv('hrv'),bb=lastv('bbHigh'),rh=lastv('restHR');
+ const hs=hv&&nlw(DAILY[hv.d].hrvSt);
+ $('vd1').innerHTML=vk('Slaapscore',sl,sl&&sl.v,'/100','#a78bfa',sd?hm(sd.v/3600)+' uur geslapen':'')+vk('HRV',hv,hv&&hv.v,'ms','#34d399',hs?'status: '+hs:'')+vk('Body Battery',bb,bb&&bb.v,'','#5fd0c4','piek van de dag')+vk('Rusthartslag',rh,rh&&rh.v,'bpm','#60a5fa','laagste van de dag');
+ const a=ACTS[ACTS.length-1];
+ const la=a?`<div class="card" style="border-top:2px solid ${COL[grp(a)]}55"><div class="lab">Laatste activiteit</div><div class="big">${km(a)>0.1?fmt(km(a),1)+' <small>km</small>':hm(hrs(a))+' <small>uur</small>'}</div><div class="dl">${grp(a)} · ${MON(dateOf(a))}${isRun(a)&&pace(a)?' · '+mmss(pace(a))+' /km':''}</div></div>`:vk('Laatste activiteit',null);
+ const w0=wk(todayS),p0=addD(w0,-7),p1=addD(todayS,-7);
+ const tw=ACTS.filter(x=>dateOf(x)>=w0),pw=ACTS.filter(x=>dateOf(x)>=p0&&dateOf(x)<=p1);
+ const wc=`<div class="card" style="border-top:2px solid #fbbf2455"><div class="lab">Deze week</div><div class="big">${fmt(sum(tw,hrs),1)} <small>uur</small></div><div class="dl">${tw.length} activiteiten · vorige week op dit punt ${fmt(sum(pw,hrs),1)} uur (${pw.length})</div></div>`;
+ const nx=sd?DAILY[sd.d]:null,tx=[nlm(nx&&nx.sf,NLR),nlm(nx&&nx.sp,NLI)||nlm(nx&&nx.si,NLI)].filter(Boolean);if(!tx.length){const h=nlHrv(hv&&(DAILY[hv.d].hrvF||DAILY[hv.d].hrvSt));if(h)tx.push(h)}
+ const cc=`<div class="card" style="border-top:2px solid #a78bfa55"><div class="lab">Slaapcoach</div><div style="margin-top:10px;font-size:15px;line-height:1.5">${tx.join(' ')||'<span class="mt">geen coachgegevens</span>'}</div></div>`;
+ $('vd2').innerHTML=la+wc+cc}
+function jaar(){const f=`${thisY}-01-01`,pf=`${thisY-1}-01-01`,pt=`${thisY-1}-${todayS.slice(5)}`;
+ const row=(l,c,p,col)=>{const k1=sum(c,km),k0=sum(p,km),h1=sum(c,hrs),h0=sum(p,hrs),d=h0>0?(h1-h0)/h0*100:null;
+  return `<tr><td>${col?`<span class="sq" style="background:${col}"></span>`:''}${l}</td><td>${c.length}</td><td>${fmt(h1,1)}</td><td>${k1>0?fmt(k1):'–'}</td><td class="vj">${p.length}</td><td class="vj">${fmt(h0,1)}</td><td class="vj">${k0>0?fmt(k0):'–'}</td><td>${d==null?'–':(d>=0?'▲ ':'▼ ')+fmt(Math.abs(d),0)+'%'}</td></tr>`};
+ const C=ACTS.filter(a=>dateOf(a)>=f&&dateOf(a)<=todayS),P=ACTS.filter(a=>dateOf(a)>=pf&&dateOf(a)<=pt);
+ const rs=GROUPS.map(g=>[g,C.filter(a=>grp(a)===g),P.filter(a=>grp(a)===g)]).filter(q=>q[1].length||q[2].length).sort((x,y)=>sum(y[1],hrs)-sum(x[1],hrs));
+ $('yt').innerHTML=`<tr><th></th><th colspan="3" class="c">${thisY} t/m vandaag</th><th colspan="3" class="c vj">${thisY-1} zelfde periode</th><th></th></tr><tr><th>Sport</th><th>Aantal</th><th>Uren</th><th>Km</th><th class="vj">Aantal</th><th class="vj">Uren</th><th class="vj">Km</th><th>Verschil uren</th></tr>`+rs.map(q=>row(q[0],q[1],q[2],COL[q[0]])).join('')+row('Totaal',C,P)}
 function pager(tid,bid,L,n){const f=()=>{$(tid).innerHTML=rows(L.slice(0,n));$(bid).style.display=L.length>n?'':'none';$(bid).textContent=`Toon meer (${L.length-n} te gaan)`};$(bid).onclick=()=>{n+=50;f()};f()}
 const hd='<tr><th>Datum</th><th>Sport</th><th>Naam</th><th>Afstand</th><th>Tijd</th><th>Tempo</th><th>HR</th></tr>';
 const rows=L=>hd+L.map(a=>`<tr${DET[a.id]?` class="clk" data-id="${a.id}"`:''}><td>${dateOf(a)}</td><td style="color:${COL[grp(a)]}">${grp(a)}</td><td>${a.name||''}</td><td>${km(a)?fmt(km(a),1)+' km':'-'}</td><td>${hm(hrs(a))}</td><td>${isRun(a)?mmss(pace(a)):'-'}</td><td>${a.averageHR?Math.round(a.averageHR):'-'}</td></tr>`).join('');
@@ -192,7 +236,7 @@ function hardlopen(){const all=ACTS.filter(a=>isRun(a)&&km(a)>1.6&&speed(a)>0),c
 const yrs={};ACTS.forEach(a=>{const y=dateOf(a).slice(0,4);(yrs[y]??={n:0,k:0,h:0,c:0});yrs[y].n++;yrs[y].k+=km(a);yrs[y].h+=hrs(a);yrs[y].c+=a.elevationGain||0});
 let cumChart;
 function training(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));
- $('t_tiles').innerHTML=tile('Uren',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),1)+tile('Sessies',fmt(c.length),'',c.length,p.length,1)+tile('Per week',fmt(sum(c,hrs)/Math.max(1,(R||Math.max(1,(new Date(todayS)-new Date(dateOf(ACTS[0])))/864e5))/7),1),'uur')+tile('Actieve dagen',fmt(new Set(c.map(dateOf)).size),'',new Set(c.map(dateOf)).size,new Set(p.map(dateOf)).size,1);
+ $('t_tiles').innerHTML=tile('Uren',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),1)+tile('Sessies',fmt(c.length),'',c.length,p.length,1)+tile('Per week',fmt(sum(c,hrs)/Math.max(1,(PF?PL:Math.max(1,(new Date(todayS)-new Date(dateOf(ACTS[0])))/864e5))/7),1),'uur')+tile('Actieve dagen',fmt(new Set(c.map(dateOf)).size),'',new Set(c.map(dateOf)).size,new Set(p.map(dateOf)).size,1);
  const ms=[...new Set(c.map(a=>dateOf(a).slice(0,7)))].sort();
  mk('t_month',{type:'bar',data:{labels:ms,datasets:GROUPS.map(g=>({label:g,backgroundColor:COL[g],data:ms.map(m=>sum(c.filter(a=>dateOf(a).startsWith(m)&&grp(a)===g),hrs))}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:14}},y:{stacked:true}}}});
  const it=series('intensity');if(it)mk('t_int',{type:'bar',data:{labels:it.labels,datasets:[{data:it.data,backgroundColor:'#fbbf24'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}}}}});
@@ -224,22 +268,21 @@ function voetbal(){const all=ACTS.filter(a=>grp(a)==='Voetbal'),c=all.filter(a=>
  const ms=[...new Set(c.map(a=>dateOf(a).slice(0,7)))].sort();
  mk('v_dur',{type:'line',data:{labels:ms,datasets:[{data:ms.map(m=>{const l=c.filter(a=>dateOf(a).startsWith(m));return sum(l,hrs)*60/l.length}),borderColor:'#3b82f6',borderWidth:1.8,pointRadius:2,tension:.25}]},options:{plugins:{legend:{display:false}}}});
  pager('v_list','v_more',all.slice().reverse(),15)}
-const SL=[['sleepScore','Slaapscore','#a78bfa',1],['sleepSec','Slaapduur (uur)','#a78bfa',1/3600],['sleepHR','Hartslag tijdens slaap (bpm)','#f87171',1],['hrv','HRV (ms, nacht)','#34d399',1],['bbCh','Body Battery opgeladen','#34d399',1],['bbHigh','Body Battery, piek','#2dd4bf',1],['sst','Stress tijdens slaap','#fb923c',1],['sresp','Ademhaling tijdens slaap (per min)','#38bdf8',1],['awk','Keer wakker','#94a3b8',1]];
-const H=[['restHR','Rusthartslag (bpm)','#60a5fa',1],['stress','Stress (0-100)','#fb923c',1],['steps','Stappen per dag','#2dd4bf',1],['intensity','Intensiteitsminuten','#fbbf24',1],['resp','Ademhaling (per min)','#38bdf8',1]];
+const GM=[['sleepScore','Slaapscore','#a78bfa',1],['hrv','HRV (ms, nacht)','#34d399',1]];
+const GX=[['sleepSec','Slaapduur (uur)','#a78bfa',1/3600],['sleepHR','Hartslag tijdens slaap (bpm)','#f87171',1],['bbCh','Body Battery opgeladen','#34d399',1],['bbHigh','Body Battery, piek','#2dd4bf',1],['sst','Stress tijdens slaap','#fb923c',1],['sresp','Ademhaling tijdens slaap (per min)','#38bdf8',1],['awk','Keer wakker','#94a3b8',1],['restHR','Rusthartslag (bpm)','#60a5fa',1],['stress','Stress (0-100)','#fb923c',1],['steps','Stappen per dag','#2dd4bf',1],['intensity','Intensiteitsminuten','#fbbf24',1],['resp','Ademhaling (per min)','#38bdf8',1]];
 function dcharts(L,box,pre,stg){$(box).innerHTML='';let n=0;L.forEach(([k,t,c,s])=>{const se=series(k,s);if(!se||!se.data.length)return;n++;
   $(box).insertAdjacentHTML('beforeend',`<div class="card"><div class="lab">${t}</div><div class="chart"><canvas id="${pre}${k}"></canvas></div></div>`);
   mk(pre+k,{type:'line',data:{labels:se.labels,datasets:[{data:se.data,borderColor:c,backgroundColor:c+'22',fill:true,borderWidth:1.6,pointRadius:0,tension:.25}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}}}}})});
  const sd=days.filter(d=>inR(d)&&DAILY[d].deep!=null);
  if(stg&&sd.length){n++;let lb,vals;const K=['deep','rem','light','awake'];
-  if(R&&R<=120){lb=sd.map(d=>d.slice(5));vals=K.map(k=>sd.map(d=>(DAILY[d][k]||0)/3600))}
+  if(PF&&PL<=120){lb=sd.map(d=>d.slice(5));vals=K.map(k=>sd.map(d=>(DAILY[d][k]||0)/3600))}
   else{const w={};sd.forEach(d=>(w[bk(d)]??=[]).push(d));const ks=Object.keys(w).sort();lb=ks;vals=K.map(k=>ks.map(x=>avg(w[x].map(d=>(DAILY[d][k]||0)/3600))))}
   $(box).insertAdjacentHTML('afterbegin',`<div class="card" style="grid-column:1/-1"><div class="lab">Slaapfases (uur)</div><div class="tall"><canvas id="${pre}stages"></canvas></div></div>`);
   mk(pre+'stages',{type:'bar',data:{labels:lb,datasets:K.map((k,i)=>({label:['Diep','REM','Licht','Wakker'][i],backgroundColor:['#6d28d9','#a78bfa','#c4b5fd','#475569'][i],data:vals[i]}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:10}},y:{stacked:true}}}})}
  return n}
-function herstel(){const n=dcharts(H,'h_charts','h_',false);$('h_none').textContent=n?'':'Geen herstelgegevens gevonden in deze periode.'}
-function slapen(){
- $('s_tiles').innerHTML=dtile('Slaapscore','sleepScore','',1,'#a78bfa')+dtile('Slaapduur','sleepSec','uur',1,'#a78bfa',1/3600,1)+dtile('Hartslag in slaap','sleepHR','bpm',-1,'#f87171')+dtile('HRV','hrv','ms',1,'#34d399')+dtile('Body Battery opgeladen','bbCh','',1,'#34d399')+dtile('Ademhaling in slaap','sresp','per min',0,'#38bdf8',1,1);
- const n=dcharts(SL,'s_charts','s_',true);$('s_none').textContent=n?'':'Geen slaapgegevens gevonden in deze periode.'}
+function gezondheid(){
+ $('g_tiles').innerHTML=dtile('Slaapscore','sleepScore','',1,'#a78bfa')+dtile('Slaapduur','sleepSec','uur',1,'#a78bfa',1/3600,1)+dtile('Hartslag in slaap','sleepHR','bpm',-1,'#f87171')+dtile('HRV','hrv','ms',1,'#34d399')+dtile('Body Battery opgeladen','bbCh','',1,'#34d399')+dtile('Rusthartslag','restHR','bpm',-1,'#60a5fa');
+ const n=dcharts(GM,'g_main','g_',true)+dcharts(GX,'g_more','gm_',false);$('g_none').textContent=n?'':'Geen gezondheidsgegevens gevonden in deze periode.'}
 let shown=100;
 function activiteiten(){const fs=$('fs'),fy=$('fy'),q=$('q'),more=$('more');
  if(!fs.options.length){fs.innerHTML='<option value="">Alle sporten</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');fy.innerHTML='<option value="">Alle jaren</option>'+Object.keys(yrs).sort().reverse().map(y=>`<option>${y}</option>`).join('')}
@@ -279,16 +322,20 @@ function showRun(id){const a=ACTS.find(x=>String(x.id)===String(id)),d=DET[id];i
 const closeRun=()=>{$('mo').hidden=true;document.body.style.overflow=''};
 document.addEventListener('click',e=>{const tr=e.target.closest('tr.clk');if(tr){showRun(tr.dataset.id);return}if(e.target.id==='mx'||e.target===$('mo'))closeRun()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRun()});
-const TITLES={overzicht:'Overzicht',hardlopen:'Hardlopen',training:'Training',kracht:'Kracht',voetbal:'Voetbal',slapen:'Slapen',herstel:'Herstel',activiteiten:'Activiteiten'},FN={overzicht,hardlopen,training,kracht,voetbal,slapen,herstel,activiteiten};
+const TITLES={overzicht:'Overzicht',hardlopen:'Hardlopen',training:'Training',kracht:'Kracht',voetbal:'Voetbal',gezondheid:'Gezondheid',activiteiten:'Activiteiten'},FN={overzicht,hardlopen,training,kracht,voetbal,gezondheid,activiteiten};
 function render(){charts.forEach(c=>c.destroy());charts=[];document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+PAGE));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===PAGE));$('ttl').textContent=TITLES[PAGE];
- $('pills').style.display=PAGE==='activiteiten'?'none':'';flags();cards();FN[PAGE]()}
-const RG=[[7,'7d'],[30,'30d'],[90,'90d'],[180,'180d'],[365,'1 jaar'],[0,'Alles']];
+ $('pbox').style.display=PAGE==='activiteiten'?'none':'';setPer();pills();document.querySelectorAll('.gu').forEach(e=>e.textContent={d:'dag',w:'week',m:'maand'}[GR()]);$('volh').textContent='Trainingsvolume · '+perLabel();$('gth').textContent='Gemiddelden · '+perLabel();flags();cards();FN[PAGE]()}
+const RG=[[7,'7 dagen'],[30,'30 dagen'],[90,'90 dagen'],[0,'Alles']];
+const y0=ACTS[0]?+dateOf(ACTS[0]).slice(0,4):thisY;
+$('sy').innerHTML='<option value="">Jaar</option>'+Array.from({length:thisY-y0+1},(_,i)=>`<option>${thisY-i}</option>`).join('');
+$('sm').innerHTML='<option value="">Hele jaar</option>'+MN.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
 $('pills').innerHTML=RG.map(([v,l])=>`<button data-r="${v}">${l}</button>`).join('');
-function pills(){document.querySelectorAll('#pills button').forEach(b=>b.classList.toggle('on',+b.dataset.r===R))}
-$('pills').onclick=e=>{const b=e.target.closest('button');if(!b)return;R=+b.dataset.r;pills();render()};
+function pills(){document.querySelectorAll('#pills button').forEach(b=>b.classList.toggle('on',!SY&&+b.dataset.r===R));$('sy').classList.toggle('on',!!SY);$('sm').classList.toggle('on',!!SM);$('sm').disabled=!SY}
+$('pills').onclick=e=>{const b=e.target.closest('button');if(!b)return;R=+b.dataset.r;SY=SM='';$('sy').value=$('sm').value='';render()};
+$('sy').onchange=()=>{SY=$('sy').value;SM='';$('sm').value='';render()};$('sm').onchange=()=>{SM=$('sm').value;render()};
 document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{PAGE=a.dataset.p;location.hash=PAGE;render();scrollTo(0,0)});
-const h0=location.hash.slice(1);if(FN[h0])PAGE=h0;
+const h0=({slapen:'gezondheid',herstel:'gezondheid'})[location.hash.slice(1)]||location.hash.slice(1);if(FN[h0])PAGE=h0;
 const first=ACTS[0]&&dateOf(ACTS[0]),last=ACTS.length&&dateOf(ACTS[ACTS.length-1]);
 $('sub').textContent=ACTS.length?`${first} t/m ${last} · bijgewerkt ${new Date(BUILT).toLocaleString('nl-NL')}`:'Nog geen activiteiten gevonden';
 $('foot').textContent=ACTS.length+' activiteiten';
