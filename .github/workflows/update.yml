@@ -2,7 +2,7 @@ name: Update dashboard
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 */3 * * *"   # tijdelijk elke 3 uur tot alle details binnen zijn
+    - cron: "17 6 * * *"   # elke dag om ca. 07:17 (NL-tijd)
 permissions:
   contents: write
   pages: write
