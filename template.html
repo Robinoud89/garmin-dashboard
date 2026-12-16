@@ -3,127 +3,198 @@
 <title>Garmin dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1f;--mute:#777;--line:#e6e2d8}
-*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,Segoe UI,sans-serif;padding:20px;max-width:1200px}
-h1{font:600 32px Georgia,serif;margin:0}h2{font:600 24px Georgia,serif;margin:34px 0 12px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.sub{color:var(--mute);font-size:13px}
-.btn{background:#1d1d1f;color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:14px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.big{font:600 32px Georgia,serif}.big small{font:13px sans-serif;color:var(--mute)}
-.chart{height:200px}.tall{height:280px}
-table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:11px;text-transform:uppercase}td:first-child,th:first-child{text-align:left}
-.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.warn{background:#fff3cd;border:1px solid #e6c860;color:#6b5200;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
-.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}select,input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
-.heat{overflow-x:auto}.hy{display:flex;align-items:center;gap:8px;margin-bottom:4px}.hy b{width:34px;font-size:12px;color:var(--mute)}
-.hg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:2px}.hg i{border-radius:2px;background:#ece8dd}
-.l1{background:#cfd6ff!important}.l2{background:#8f9dff!important}.l3{background:#4b5fe8!important}.l4{background:#1d2fb0!important}
-#list td{text-align:right;white-space:nowrap}#list td:nth-child(1),#list td:nth-child(2),#list td:nth-child(3){text-align:left}
-#list td:nth-child(3){white-space:normal;max-width:260px}.more{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+:root{--bg:#0a0e13;--side:#0d1219;--card:#121923;--card2:#17202c;--line:#1f2a38;--ink:#e6edf3;--mute:#7d8b9a;--acc:#2dd4bf;--sleep:#a78bfa;--hr:#60a5fa;--stress:#fb923c;--rec:#34d399;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#10253a 0,transparent 60%),var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Inter,sans-serif}
+nav{position:fixed;left:0;top:0;bottom:0;width:208px;background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.logo{font-weight:700;font-size:15px;letter-spacing:.02em;margin:2px 8px 16px;display:flex;align-items:center;gap:8px}.logo i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+nav a{color:var(--mute);text-decoration:none;padding:9px 12px;border-radius:9px;display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px}
+nav a:hover{background:var(--card);color:var(--ink)}nav a.on{background:var(--card2);color:var(--acc)}
+nav .foot{margin-top:auto;font-size:11px;color:var(--mute);padding:8px}
+main{margin-left:208px;padding:22px 26px 40px;max-width:1280px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:24px;margin:0;font-weight:650}.sub{color:var(--mute);font-size:12.5px;margin-top:2px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pills{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.pills button{background:none;border:0;color:var(--mute);padding:6px 11px;border-radius:7px;font:inherit;cursor:pointer;font-size:13px}.pills button.on{background:var(--card2);color:var(--acc)}
+.btn{background:var(--acc);color:#04201c;text-decoration:none;padding:8px 13px;border-radius:9px;font-weight:600;font-size:13px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:12px}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-bottom:12px}
+.card{background:linear-gradient(180deg,var(--card),#0f151d);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.lab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.big{font-size:28px;font-weight:650;margin-top:4px;letter-spacing:-.01em}.big small{font-size:12.5px;color:var(--mute);font-weight:400}
+.dl{font-size:12px;margin-top:2px;color:var(--mute)}.up{color:var(--rec)}.dn{color:var(--bad)}
+.spark{display:block;margin-top:6px;width:100%;height:30px}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:22px 2px 10px;font-weight:600}
+.chart{height:220px;margin-top:8px}.tall{height:300px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}td:first-child,th:first-child{text-align:left}
+.tl td:nth-child(2),.tl th:nth-child(2),.tl td:nth-child(3),.tl th:nth-child(3){text-align:left}.tl td:nth-child(3){white-space:normal;max-width:240px}
+.flags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.flag{border-radius:10px;padding:8px 12px;font-size:13px;border:1px solid var(--line);background:var(--card)}
+.flag.bad{border-color:#5b2a2a;background:#1e1215;color:#fca5a5}.flag.ok{border-color:#16443b;background:#0e1d1b;color:#6ee7b7}.flag.warn{border-color:#5b4a1a;background:#1d1a0e;color:#fcd34d}
+.warnbar{background:#2a2110;border:1px solid #6b5217;color:#fcd34d;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}select,input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink)}
+.heat{overflow-x:auto}.hy{display:flex;align-items:center;gap:8px;margin-bottom:4px}.hy b{width:34px;font-size:11px;color:var(--mute)}
+.hg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:2px}.hg i{border-radius:2px;background:#18222e}
+.l1{background:#134e4a!important}.l2{background:#0f766e!important}.l3{background:#14b8a6!important}.l4{background:#5eead4!important}
+.more{margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.empty{color:var(--mute);padding:20px 4px}.page{display:none}.page.on{display:block}
+@media(max-width:760px){nav{top:auto;width:auto;right:0;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:6px;justify-content:space-around}.logo,nav .foot{display:none}nav a{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 8px}main{margin-left:0;padding:16px 14px 90px}.two{grid-template-columns:1fr}}
 </style></head><body>
+<nav><div class="logo"><i></i>Garmin</div>
+<a data-p="overzicht">◎ <span>Overzicht</span></a><a data-p="hardlopen">➚ <span>Hardlopen</span></a><a data-p="training">▤ <span>Training</span></a><a data-p="kracht">◼ <span>Kracht</span></a><a data-p="herstel">☾ <span>Herstel</span></a><a data-p="activiteiten">☰ <span>Activiteiten</span></a>
+<div class="foot" id="foot"></div></nav>
+<main>
 <div id="warn"></div>
-<div class="top"><div><h1>Garmin dashboard</h1><div class="sub" id="sub"></div></div>
-<a class="btn" href="__REFRESH__" target="_blank" rel="noopener">↻ Vernieuwen</a></div>
-<div class="grid" id="tiles"></div>
-<h2>Dit jaar t.o.v. vorig jaar</h2>
-<div class="grid" id="yoy"></div>
-<h2>Activiteiten</h2>
-<div class="card"><div class="lab">Uren per maand, per sport</div><div class="tall"><canvas id="monthly"></canvas></div></div>
-<div class="two" style="margin-top:12px">
- <div class="card"><div class="lab">Per jaar</div><table id="years"></table></div>
- <div class="card"><div class="lab">Aantal per sport</div><div class="chart" style="height:320px"><canvas id="sports"></canvas></div></div>
-</div>
-<h2>Jaren vergelijken</h2>
-<div class="card"><div class="ctl"><select id="cs"></select><select id="cm"><option value="h">Uren</option><option value="k">Kilometers</option></select></div>
-<div class="lab">Cumulatief per jaar</div><div class="tall"><canvas id="cum"></canvas></div></div>
-<h2>Records</h2>
-<div class="two"><div class="card"><div class="lab">Hardlopen</div><table id="rec_run"></table></div><div class="card"><div class="lab">Overig</div><table id="rec_oth"></table></div></div>
-<div class="card" style="margin-top:12px"><div class="lab">Elke run: tempo over tijd (min/km)</div><div class="tall"><canvas id="pace"></canvas></div></div>
-<h2>Kalender</h2>
-<div class="card heat" id="heat"></div>
-<h2>Alle activiteiten</h2>
-<div class="card"><div class="ctl"><input id="q" placeholder="Zoek op naam…"><select id="fs"></select><select id="fy"></select></div>
-<table id="list"></table><button class="more" id="more">Toon meer</button></div>
-<h2>Gezondheid</h2>
-<div class="two" id="health"></div>
+<div class="head"><div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
+<div class="tools"><div class="pills" id="pills"></div><a class="btn" href="__REFRESH__" target="_blank" rel="noopener">↻ Vernieuwen</a></div></div>
+<section class="page" id="p-overzicht"><div class="flags" id="flags"></div><div class="grid" id="o_tiles"></div><div class="grid" id="o_health"></div>
+ <div class="card"><div class="lab">Uren per week, per sport</div><div class="tall"><canvas id="o_week"></canvas></div></div>
+ <h2>Recente activiteiten</h2><div class="card"><table class="tl" id="o_recent"></table></div></section>
+<section class="page" id="p-hardlopen"><div class="grid" id="r_tiles"></div>
+ <div class="two"><div class="card"><div class="lab">Kilometers per week</div><div class="chart"><canvas id="r_km"></canvas></div></div><div class="card"><div class="lab">Gemiddeld tempo per week (min/km)</div><div class="chart"><canvas id="r_pace"></canvas></div></div></div>
+ <div class="card"><div class="lab">Elke run: tempo (min/km)</div><div class="tall"><canvas id="r_sc"></canvas></div></div>
+ <h2>Records (alle jaren)</h2><div class="two"><div class="card"><table id="rec_run"></table></div><div class="card"><table id="rec_oth"></table></div></div>
+ <h2>Recente runs</h2><div class="card"><table class="tl" id="r_list"></table></div></section>
+<section class="page" id="p-training"><div class="grid" id="t_tiles"></div>
+ <div class="card"><div class="lab">Uren per maand, per sport</div><div class="tall"><canvas id="t_month"></canvas></div></div>
+ <div class="two" style="margin-top:12px"><div class="card"><div class="lab">Intensiteitsminuten per week</div><div class="chart"><canvas id="t_int"></canvas></div></div><div class="card"><div class="lab">Aantal per sport</div><div class="chart"><canvas id="t_sports"></canvas></div></div></div>
+ <h2>Jaren vergelijken</h2><div class="card"><div class="ctl"><select id="cs"></select><select id="cm"><option value="h">Uren</option><option value="k">Kilometers</option></select></div><div class="lab">Cumulatief per jaar</div><div class="tall"><canvas id="cum"></canvas></div></div>
+ <h2>Per jaar</h2><div class="card"><table id="years"></table></div></section>
+<section class="page" id="p-kracht"><div class="grid" id="k_tiles"></div>
+ <div class="two"><div class="card"><div class="lab">Sessies per week</div><div class="chart"><canvas id="k_wk"></canvas></div></div><div class="card"><div class="lab">Gemiddelde sessieduur (min)</div><div class="chart"><canvas id="k_dur"></canvas></div></div></div>
+ <h2>Recente sessies</h2><div class="card"><table class="tl" id="k_list"></table></div></section>
+<section class="page" id="p-herstel"><div class="flags" id="flags2"></div><div class="two" id="h_charts"></div><div id="h_none" class="empty"></div></section>
+<section class="page" id="p-activiteiten"><div class="card"><div class="ctl"><input id="q" placeholder="Zoek op naam…"><select id="fs"></select><select id="fy"></select></div><table class="tl" id="list"></table><button class="more" id="more">Toon meer</button></div>
+ <h2>Kalender</h2><div class="card heat" id="heat"></div></section>
+</main>
 <script>
 const ACTS=__ACTS__, DAILY=__DAILY__, BUILT=__BUILT__;
 const BASE={running:'Hardlopen',trail_running:'Hardlopen',treadmill_running:'Hardlopen',track_running:'Hardlopen',virtual_run:'Hardlopen',cycling:'Fietsen',indoor_cycling:'Fietsen',road_biking:'Fietsen',mountain_biking:'Fietsen',gravel_cycling:'Fietsen',virtual_ride:'Fietsen',lap_swimming:'Zwemmen',open_water_swimming:'Zwemmen',strength_training:'Kracht',walking:'Wandelen',hiking:'Wandelen'};
 const NL={yoga:'Yoga',pilates:'Pilates',hiit:'HIIT',cardio:'Cardio',elliptical:'Crosstrainer',stair_stepper:'Traptrainer',indoor_cardio:'Cardio',padel:'Padel',tennis:'Tennis',resort_skiing_snowboarding:'Skiën',skate_skiing:'Langlaufen',rowing:'Roeien',indoor_rowing:'Roeien',stand_up_paddleboarding:'Suppen',other:'Overig'};
 const pretty=k=>NL[k]||(k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()));
-const cnt={};ACTS.forEach(a=>{const g=BASE[a.type];if(!g)cnt[a.type]=(cnt[a.type]||0)+1});
+const cnt={};ACTS.forEach(a=>{if(!BASE[a.type])cnt[a.type]=(cnt[a.type]||0)+1});
 const own=new Set(Object.keys(cnt).filter(k=>cnt[k]>5));
 const grp=a=>BASE[a.type]||(own.has(a.type)?pretty(a.type):'Overig');
 const GROUPS=[...new Set(ACTS.map(grp))].sort((x,y)=>ACTS.filter(a=>grp(a)===y).length-ACTS.filter(a=>grp(a)===x).length);
-const PAL=['#2b3fe0','#e8581c','#2fae6b','#e0b020','#d9577f','#7a40d0','#16a3b8','#8a6d3b','#c0392b','#5d6d7e','#9acd32','#ff8fa3','#3d3d3d','#00897b'];
-const COL={};GROUPS.forEach((g,i)=>COL[g]=g==='Overig'?'#aaa':PAL[i%PAL.length]);
-const hrs=a=>(a.movingDuration||a.duration||0)/3600, km=a=>(a.distance||0)/1000, dateOf=a=>(a.startTimeLocal||'').slice(0,10);
+const PAL=['#2dd4bf','#fb923c','#60a5fa','#fbbf24','#f472b6','#a78bfa','#34d399','#f87171','#94a3b8','#c084fc','#84cc16','#38bdf8','#e879f9','#facc15'];
+const COL={};GROUPS.forEach((g,i)=>COL[g]=g==='Overig'?'#475569':PAL[i%PAL.length]);
+const dstr=d=>d.toLocaleDateString('sv-SE'),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dstr(d)};
+const todayS=dstr(new Date()),thisY=+todayS.slice(0,4);
+const dateOf=a=>(a.startTimeLocal||'').slice(0,10),hrs=a=>(a.movingDuration||a.duration||0)/3600,km=a=>(a.distance||0)/1000;
 const speed=a=>a.averageSpeed>0?a.averageSpeed:(a.distance>0&&(a.movingDuration||a.duration)>0?a.distance/(a.movingDuration||a.duration):0);
-const pace=a=>speed(a)>0?1000/speed(a)/60:null, mmss=p=>p==null?'-':Math.floor(p)+':'+String(Math.round((p%1)*60)).padStart(2,'0').replace('60','59');
-const fmt=n=>Math.round(n).toLocaleString('nl-NL'), hm=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0');
-const isRun=a=>grp(a)==='Hardlopen';
-const todayS=new Date().toISOString().slice(0,10), thisY=+todayS.slice(0,4);
-// waarschuwing
-const ageD=(Date.now()-BUILT)/864e5, lastD=ACTS.length?(Date.now()-new Date(dateOf(ACTS[ACTS.length-1])))/864e5:999;
-const msgs=[];if(ageD>2.5)msgs.push(`De laatste update is ${Math.floor(ageD)} dagen geleden. Controleer de Garmin-sleutel (die verloopt na maximaal een jaar) of start een vernieuwing.`);
-else if(lastD>30)msgs.push(`De laatste activiteit is ${Math.floor(lastD)} dagen geleden.`);
-if(msgs.length)document.getElementById('warn').innerHTML=msgs.map(m=>`<div class="warn">⚠️ ${m}</div>`).join('');
-const first=ACTS[0]&&dateOf(ACTS[0]), last=ACTS.length&&dateOf(ACTS[ACTS.length-1]);
-document.getElementById('sub').textContent=ACTS.length?`${first} t/m ${last} · bijgewerkt ${new Date(BUILT).toLocaleString('nl-NL')}`:'Nog geen activiteiten gevonden';
-const sum=(l,f)=>l.reduce((s,a)=>s+f(a),0);
-document.getElementById('tiles').innerHTML=[['Activiteiten',fmt(ACTS.length),''],['Afstand',fmt(sum(ACTS,km)),'km'],['Beweegtijd',fmt(sum(ACTS,hrs)),'uur'],['Hoogtemeters',fmt(sum(ACTS,a=>a.elevationGain||0)),'m']]
- .map(t=>`<div class="card"><div class="lab">${t[0]}</div><div class="big">${t[1]} <small>${t[2]}</small></div></div>`).join('');
-// dit jaar vs vorig jaar op dezelfde datum
-const md=todayS.slice(5), cur=ACTS.filter(a=>dateOf(a).startsWith(thisY+'-')), prev=ACTS.filter(a=>dateOf(a).startsWith((thisY-1)+'-')&&dateOf(a).slice(5)<=md);
-const dl=(c,p)=>{const d=c-p;return `<small style="color:${d>=0?'#2fae6b':'#c0392b'}">${d>=0?'▲':'▼'} ${fmt(Math.abs(d))} t.o.v. ${thisY-1}</small>`};
-document.getElementById('yoy').innerHTML=[['Activiteiten',cur.length,prev.length,''],['Kilometers',sum(cur,km),sum(prev,km),'km'],['Uren',sum(cur,hrs),sum(prev,hrs),'uur'],['Hoogtemeters',sum(cur,a=>a.elevationGain||0),sum(prev,a=>a.elevationGain||0),'m']]
- .map(t=>`<div class="card"><div class="lab">${t[0]} ${thisY}</div><div class="big">${fmt(t[1])} <small>${t[3]}</small></div>${dl(t[1],t[2])}</div>`).join('');
-Chart.defaults.font.family='-apple-system,sans-serif';
-const months=[...new Set(ACTS.map(a=>dateOf(a).slice(0,7)))].sort();
-new Chart('monthly',{type:'bar',data:{labels:months,datasets:GROUPS.map(s=>({label:s,backgroundColor:COL[s],data:months.map(m=>sum(ACTS.filter(a=>dateOf(a).startsWith(m)&&grp(a)===s),hrs))}))},options:{maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{maxTicksLimit:14}},y:{stacked:true,title:{display:true,text:'uren'}}}}});
-const yrs={};ACTS.forEach(a=>{const y=dateOf(a).slice(0,4);(yrs[y]??={n:0,k:0,h:0,c:0});yrs[y].n++;yrs[y].k+=km(a);yrs[y].h+=hrs(a);yrs[y].c+=a.elevationGain||0});
-document.getElementById('years').innerHTML='<tr><th>Jaar</th><th>Act.</th><th>Km</th><th>Uren</th><th>Hm</th></tr>'+Object.keys(yrs).sort().reverse().map(y=>`<tr><td>${y}</td><td>${yrs[y].n}</td><td>${fmt(yrs[y].k)}</td><td>${fmt(yrs[y].h)}</td><td>${fmt(yrs[y].c)}</td></tr>`).join('');
-const gc=GROUPS.map(g=>[g,ACTS.filter(a=>grp(a)===g).length]);
-new Chart('sports',{type:'bar',data:{labels:gc.map(t=>t[0]),datasets:[{data:gc.map(t=>t[1]),backgroundColor:gc.map(t=>COL[t[0]])}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}});
-// cumulatief
-const cs=document.getElementById('cs'),cm=document.getElementById('cm');cs.innerHTML='<option value="">Alle sporten</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');
-let cumChart;function cum(){const g=cs.value,m=cm.value,f=m==='h'?hrs:km;const ys=Object.keys(yrs).sort().slice(-8);
- const ds=ys.map((y,i)=>{const arr=new Array(366).fill(0);ACTS.filter(a=>dateOf(a).startsWith(y+'-')&&(!g||grp(a)===g)).forEach(a=>{const d=new Date(dateOf(a)),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);arr[doy-1]+=f(a)});
-  let s=0;const lim=+y===thisY?Math.floor((Date.now()-new Date(thisY,0,0))/864e5):366;return{label:y,data:arr.slice(0,lim).map(v=>s+=v),borderColor:PAL[i%PAL.length],borderWidth:+y===thisY?3:1.3,pointRadius:0}});
- cumChart?.destroy();cumChart=new Chart('cum',{type:'line',data:{labels:Array.from({length:366},(_, i)=>i+1),datasets:ds},options:{maintainAspectRatio:false,scales:{x:{ticks:{maxTicksLimit:12,callback:(v,i)=>new Date(2001,0,i+1).toLocaleDateString('nl-NL',{month:'short'})}},y:{title:{display:true,text:m==='h'?'uren':'km'}}},interaction:{mode:'nearest',intersect:false}}})}
-cs.onchange=cm.onchange=cum;cum();
-// records
-const row=(l,v,a)=>`<tr><td>${l}</td><td>${v}</td><td>${a?dateOf(a):''}</td></tr>`;
-const best=(list,f,dir=1)=>list.reduce((b,a)=>(b==null||(f(a)-f(b))*dir>0)?a:b,null);
-const runs=ACTS.filter(a=>isRun(a)&&km(a)>1.6&&speed(a)>0);let h='';
-[[5,'Snelste run ≥ 5 km'],[10,'Snelste run ≥ 10 km'],[21,'Snelste run ≥ 21 km']].forEach(([d,l])=>{const b=best(runs.filter(a=>km(a)>=d),pace,-1);if(b)h+=row(l,`${mmss(pace(b))} /km · ${km(b).toFixed(1)} km`,b)});
-const lr=best(runs,km),mc=best(runs,a=>a.elevationGain||0);
-h+=lr?row('Langste run',km(lr).toFixed(1)+' km',lr):'';h+=mc?row('Meeste hoogtemeters (run)',fmt(mc.elevationGain||0)+' m',mc):'';
-document.getElementById('rec_run').innerHTML=h||'<tr><td>Geen runs</td></tr>';
-const rides=ACTS.filter(a=>grp(a)==='Fietsen'),lrd=best(rides,km),lt=best(ACTS,hrs),lw=best(ACTS.filter(a=>grp(a)==='Wandelen'),km),bm=best(ACTS,a=>a.elevationGain||0);
-document.getElementById('rec_oth').innerHTML=(lrd?row('Langste fietsrit',km(lrd).toFixed(1)+' km',lrd):'')+(lw?row('Langste wandeling',km(lw).toFixed(1)+' km',lw):'')+(lt?row('Langste activiteit',hm(hrs(lt))+' uur · '+grp(lt),lt):'')+(bm?row('Meeste hoogtemeters',fmt(bm.elevationGain||0)+' m',bm):'');
-new Chart('pace',{type:'scatter',data:{datasets:[{data:runs.map(a=>({x:new Date(dateOf(a)).getTime(),y:pace(a),km:km(a),hr:a.averageHR})),backgroundColor:'rgba(43,63,224,.55)',pointRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${new Date(c.raw.x).toLocaleDateString('nl-NL')} · ${c.raw.km.toFixed(1)} km · ${mmss(c.raw.y)} /km · HR ${c.raw.hr?Math.round(c.raw.hr):'-'}`}}},scales:{x:{type:'linear',ticks:{callback:v=>new Date(v).toLocaleDateString('nl-NL',{month:'short',year:'2-digit'})}},y:{reverse:true,min:3,max:9,title:{display:true,text:'min/km'}}}}});
-// kalender-heatmap
-const perDay={};ACTS.forEach(a=>perDay[dateOf(a)]=(perDay[dateOf(a)]||0)+hrs(a));
-let hh='';Object.keys(yrs).sort().reverse().forEach(y=>{const j=new Date(+y,0,1),off=(j.getDay()+6)%7,n=(+y%4==0)?366:365;let c='<i style="visibility:hidden"></i>'.repeat(off);
- for(let i=0;i<n;i++){const d=new Date(+y,0,1+i),s=d.toLocaleDateString('sv-SE'),v=perDay[s]||0,l=v===0?'':v<.5?'l1':v<1?'l2':v<2?'l3':'l4';c+=`<i class="${l}" title="${s}: ${v?hm(v)+' uur':'rust'}"></i>`}
- hh+=`<div class="hy"><b>${y}</b><div class="hg">${c}</div></div>`});document.getElementById('heat').innerHTML=hh;
-// lijst
-const fs=document.getElementById('fs'),fy=document.getElementById('fy'),q=document.getElementById('q'),more=document.getElementById('more');let shown=100;
-fs.innerHTML='<option value="">Alle sporten</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');
-fy.innerHTML='<option value="">Alle jaren</option>'+Object.keys(yrs).sort().reverse().map(y=>`<option>${y}</option>`).join('');
-function list(){const t=q.value.toLowerCase();const L=ACTS.filter(a=>(!fs.value||grp(a)===fs.value)&&(!fy.value||dateOf(a).startsWith(fy.value))&&(!t||(a.name||'').toLowerCase().includes(t))).reverse();
- document.getElementById('list').innerHTML='<tr><th>Datum</th><th>Sport</th><th>Naam</th><th>Afstand</th><th>Tijd</th><th>Tempo</th><th>HR</th></tr>'+L.slice(0,shown).map(a=>`<tr><td>${dateOf(a)}</td><td>${grp(a)}</td><td>${a.name||''}</td><td>${km(a)?km(a).toFixed(1)+' km':'-'}</td><td>${hm(hrs(a))}</td><td>${isRun(a)?mmss(pace(a)):'-'}</td><td>${a.averageHR?Math.round(a.averageHR):'-'}</td></tr>`).join('');
- more.style.display=L.length>shown?'':'none';more.textContent=`Toon meer (${L.length-shown} te gaan)`}
-q.oninput=fs.onchange=fy.onchange=()=>{shown=100;list()};more.onclick=()=>{shown+=200;list()};list();
-// gezondheid
+const pace=a=>speed(a)>0?1000/speed(a)/60:null,mmss=p=>{if(p==null)return'-';let m=Math.floor(p),s=Math.round((p-m)*60);if(s==60){m++;s=0}return m+':'+String(s).padStart(2,'0')};
+const fmt=(n,d=0)=>(+n).toLocaleString('nl-NL',{maximumFractionDigits:d,minimumFractionDigits:d}),hm=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0');
+const isRun=a=>grp(a)==='Hardlopen',sum=(l,f)=>l.reduce((s,a)=>s+f(a),0),avg=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
 const days=Object.keys(DAILY).sort();
-function weekly(key,scale=1){const w={};days.forEach(d=>{const v=DAILY[d][key];if(v==null)return;const dt=new Date(d);dt.setDate(dt.getDate()-((dt.getDay()+6)%7));const k=dt.toISOString().slice(0,10);(w[k]??=[]).push(v*scale)});const ks=Object.keys(w).sort();return{labels:ks,data:ks.map(k=>w[k].reduce((a,b)=>a+b,0)/w[k].length)}}
-const H=[['stress','Stress (0-100)','#4b3fd0',1],['bbHigh','Body Battery piek','#2fae6b',1],['intensity','Intensiteitsminuten per dag','#e0a010',1],['hrv','HRV (nacht, ms)','#e8581c',1],['sleepSec','Slaap (uren)','#2b3fe0',1/3600],['restHR','Rusthartslag','#7a40d0',1],['steps','Stappen per dag','#2fae6b',1]];
-H.forEach(([k,t,c,s])=>{const w=weekly(k,s);if(!w.data.length)return;const avg=w.data.slice(-1)[0];
- document.getElementById('health').insertAdjacentHTML('beforeend',`<div class="card"><div class="lab">${t} · laatste week</div><div class="big">${avg.toFixed(k==='sleepSec'?1:0)}</div><div class="chart"><canvas id="h_${k}"></canvas></div></div>`);
- new Chart('h_'+k,{type:'line',data:{labels:w.labels,datasets:[{data:w.data,borderColor:c,borderWidth:1.5,pointRadius:0,tension:.25}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:6}}}}})});
+let R=30,PAGE='overzicht',charts=[];
+const $=id=>document.getElementById(id);
+const inR=s=>!R||s>=ago(R),inP=s=>R&&s>=ago(2*R)&&s<ago(R);
+Chart.defaults.color='#7d8b9a';Chart.defaults.borderColor='#1f2a38';Chart.defaults.font.family='-apple-system,Segoe UI,sans-serif';Chart.defaults.font.size=11;
+Chart.defaults.plugins.legend.labels.boxWidth=10;Chart.defaults.plugins.tooltip.backgroundColor='#0a0e13';Chart.defaults.plugins.tooltip.borderColor='#1f2a38';Chart.defaults.plugins.tooltip.borderWidth=1;
+function mk(id,cfg){const el=$(id);if(!el)return;cfg.options=Object.assign({maintainAspectRatio:false,animation:false},cfg.options||{});charts.push(new Chart(el,cfg))}
+function wk(s){const d=new Date(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return dstr(d)}
+function weeksIn(from){const a=from||(ACTS[0]?dateOf(ACTS[0]):todayS);const out=[];let d=new Date(wk(a));const e=new Date(todayS);while(d<=e){out.push(dstr(d));d.setDate(d.getDate()+7)}return out}
+const rangeFrom=()=>R?ago(R):null;
+function spark(vals,color){const v=vals.filter(x=>x!=null);if(v.length<3)return'';const mn=Math.min(...v),mx=Math.max(...v),w=120,h=30,n=v.length;
+ const pts=v.map((x,i)=>`${(i/(n-1)*w).toFixed(1)},${(h-3-(mx===mn?.5:(x-mn)/(mx-mn))*(h-6)).toFixed(1)}`).join(' ');
+ return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="1.6" points="${pts}"/></svg>`}
+function tile(lab,val,unit,cur,prev,good,sp,color){let d='';if(cur!=null&&prev!=null&&prev!==0){const p=(cur-prev)/Math.abs(prev)*100,c=good===0||Math.abs(p)<.5?'':((p>0)===(good>0)?'up':'dn');d=`<div class="dl ${c}">${p>=0?'▲':'▼'} ${fmt(Math.abs(p),1)}% t.o.v. vorige periode</div>`}
+ return `<div class="card"><div class="lab">${lab}</div><div class="big">${val} <small>${unit}</small></div>${d}${sp?spark(sp,color||'#2dd4bf'):''}</div>`}
+// dagelijkse waarden
+function dv(key,scale=1,pred=inR){return days.filter(d=>pred(d)&&DAILY[d][key]!=null).map(d=>({d,v:DAILY[d][key]*scale}))}
+function dtile(lab,key,unit,good,color,scale=1,dec=0){const c=dv(key,scale),p=dv(key,scale,inP);if(!c.length)return'';
+ const a=avg(c.map(x=>x.v)),b=p.length?avg(p.map(x=>x.v)):null;return tile(lab,fmt(a,dec),unit,a,b,good,c.map(x=>x.v),color)}
+// samengevatte reeks (dag of week gemiddelde)
+function series(key,scale=1){const c=dv(key,scale);if(!c.length)return null;if(R&&R<=120)return{labels:c.map(x=>x.d.slice(5)),data:c.map(x=>x.v)};
+ const w={};c.forEach(x=>(w[wk(x.d)]??=[]).push(x.v));const ks=Object.keys(w).sort();return{labels:ks,data:ks.map(k=>avg(w[k]))}}
+// waarschuwing + vlaggen
+const ageD=(Date.now()-BUILT)/864e5,lastD=ACTS.length?(Date.now()-new Date(dateOf(ACTS[ACTS.length-1])))/864e5:999;
+const wm=[];if(ageD>2.5)wm.push(`De laatste update is ${Math.floor(ageD)} dagen geleden. Controleer de Garmin-sleutel (die verloopt na maximaal een jaar) of start een vernieuwing.`);else if(lastD>30)wm.push(`De laatste activiteit is ${Math.floor(lastD)} dagen geleden.`);
+$('warn').innerHTML=wm.map(m=>`<div class="warnbar">⚠️ ${m}</div>`).join('');
+function flags(){const f=[];const last=(k,n,off=0)=>days.filter(d=>d>=ago(n+off)&&d<ago(off)&&DAILY[d][k]!=null).map(d=>DAILY[d][k]);
+ const h7=last('hrv',7),h60=last('hrv',60);if(h7.length>=3&&h60.length>=20){const a=avg(h7),b=avg(h60);f.push(a<b*.9?['bad',`HRV ${fmt(a)} ms, onder je 60-daagse basislijn (${fmt(b)} ms)`]:['ok',`HRV ${fmt(a)} ms, rond je basislijn (${fmt(b)} ms)`])}
+ const r7=last('restHR',7),r30=last('restHR',30);if(r7.length>=3&&r30.length>=10){const a=avg(r7),b=avg(r30);f.push(a>b+3?['bad',`Rusthartslag ${fmt(a)}, hoger dan je 30-daags gemiddelde (${fmt(b)})`]:['ok',`Rusthartslag ${fmt(a)}, normaal (30 dagen: ${fmt(b)})`])}
+ const s3=last('sleepSec',3).filter(x=>x>0);if(s3.length>=2){const a=avg(s3)/3600;f.push(a<6?['warn',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`]:['ok',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`])}
+ const h=f.map(x=>`<div class="flag ${x[0]}">${x[1]}</div>`).join('');$('flags').innerHTML=h;$('flags2').innerHTML=h}
+// pagina's
+function overzicht(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));
+ const wkS=(l,f)=>{const m={};l.forEach(a=>m[wk(dateOf(a))]=(m[wk(dateOf(a))]||0)+f(a));return weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()||'0000-01-01')).map(w=>m[w]||0)};
+ $('o_tiles').innerHTML=tile('Activiteiten',fmt(c.length),'',c.length,p.length,1,wkS(c,()=>1),'#2dd4bf')+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),1,wkS(c,km),'#60a5fa')+tile('Tijd',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),1,wkS(c,hrs),'#fbbf24')+tile('Hoogtemeters',fmt(sum(c,a=>a.elevationGain||0)),'m',sum(c,a=>a.elevationGain||0),sum(p,a=>a.elevationGain||0),1,wkS(c,a=>a.elevationGain||0),'#fb923c');
+ $('o_health').innerHTML=dtile('Rusthartslag','restHR','bpm',-1,'#60a5fa')+dtile('HRV','hrv','ms',1,'#34d399')+dtile('Slaap','sleepSec','uur',1,'#a78bfa',1/3600,1)+dtile('Stress','stress','',-1,'#fb923c')+dtile('Body Battery (piek)','bbHigh','',1,'#34d399')+dtile('Stappen','steps','per dag',1,'#2dd4bf');
+ const ws=weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()||'0000-01-01'));
+ mk('o_week',{type:'bar',data:{labels:ws,datasets:GROUPS.map(g=>({label:g,backgroundColor:COL[g],data:ws.map(w=>sum(c.filter(a=>wk(dateOf(a))===w&&grp(a)===g),hrs))}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:12}},y:{stacked:true}}}});
+ $('o_recent').innerHTML=rows(ACTS.slice(-8).reverse())}
+const hd='<tr><th>Datum</th><th>Sport</th><th>Naam</th><th>Afstand</th><th>Tijd</th><th>Tempo</th><th>HR</th></tr>';
+const rows=L=>hd+L.map(a=>`<tr><td>${dateOf(a)}</td><td style="color:${COL[grp(a)]}">${grp(a)}</td><td>${a.name||''}</td><td>${km(a)?fmt(km(a),1)+' km':'-'}</td><td>${hm(hrs(a))}</td><td>${isRun(a)?mmss(pace(a)):'-'}</td><td>${a.averageHR?Math.round(a.averageHR):'-'}</td></tr>`).join('');
+const best=(list,f,dir=1)=>list.reduce((b,a)=>(b==null||(f(a)-f(b))*dir>0)?a:b,null);
+const rrow=(l,v,a)=>`<tr><td>${l}</td><td>${v}</td><td>${a?dateOf(a):''}</td></tr>`;
+function hardlopen(){const all=ACTS.filter(a=>isRun(a)&&km(a)>1.6&&speed(a)>0),c=all.filter(a=>inR(dateOf(a))),p=all.filter(a=>inP(dateOf(a)));
+ if(!all.length){$('p-hardlopen').innerHTML='<div class="empty">Nog geen runs gevonden.</div>';return}
+ const ap=l=>l.length?sum(l,km)*1000/sum(l,a=>a.distance/speed(a))/60*1:null,pc=l=>{const d=sum(l,a=>a.distance),t=sum(l,a=>a.distance/speed(a));return d>0?t/d*1000/60:null};
+ const hr=l=>avg(l.filter(a=>a.averageHR).map(a=>a.averageHR));
+ $('r_tiles').innerHTML=tile('Runs',fmt(c.length),'',c.length,p.length,1)+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),1)+tile('Gem. tempo',mmss(pc(c)),'/km',pc(c),pc(p),-1)+tile('Gem. hartslag',hr(c)?fmt(hr(c)):'-','bpm',hr(c),hr(p),0)+tile('Langste run',c.length?fmt(km(best(c,km)),1):'-','km');
+ const ws=weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()||'0000-01-01'));const wr=w=>c.filter(a=>wk(dateOf(a))===w);
+ mk('r_km',{type:'bar',data:{labels:ws,datasets:[{data:ws.map(w=>sum(wr(w),km)),backgroundColor:'#2dd4bf'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}}}}});
+ mk('r_pace',{type:'line',data:{labels:ws,datasets:[{data:ws.map(w=>wr(w).length?pc(wr(w)):null),borderColor:'#60a5fa',borderWidth:1.8,pointRadius:2,spanGaps:true,tension:.25}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}},y:{reverse:true,ticks:{callback:v=>mmss(v)}}}}});
+ mk('r_sc',{type:'scatter',data:{datasets:[{data:c.map(a=>({x:new Date(dateOf(a)).getTime(),y:pace(a),km:km(a),hr:a.averageHR})).filter(p=>p.y>2.5&&p.y<10),backgroundColor:'rgba(45,212,191,.6)',pointRadius:3.5}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:q=>`${new Date(q.raw.x).toLocaleDateString('nl-NL')} · ${fmt(q.raw.km,1)} km · ${mmss(q.raw.y)} /km · HR ${q.raw.hr?Math.round(q.raw.hr):'-'}`}}},scales:{x:{type:'linear',ticks:{callback:v=>new Date(v).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'2-digit'}),maxTicksLimit:7}},y:{reverse:true,ticks:{callback:v=>mmss(v)}}}}});
+ let h='';[[5,'Snelste run ≥ 5 km'],[10,'Snelste run ≥ 10 km'],[21,'Snelste run ≥ 21 km']].forEach(([d,l])=>{const b=best(all.filter(a=>km(a)>=d),pace,-1);if(b)h+=rrow(l,`${mmss(pace(b))} /km · ${fmt(km(b),1)} km`,b)});
+ const lr=best(all,km),mc=best(all,a=>a.elevationGain||0);h+=rrow('Langste run',fmt(km(lr),1)+' km',lr)+(mc?rrow('Meeste hoogtemeters',fmt(mc.elevationGain||0)+' m',mc):'');$('rec_run').innerHTML=h;
+ const rides=ACTS.filter(a=>grp(a)==='Fietsen'),lrd=best(rides,km),lw=best(ACTS.filter(a=>grp(a)==='Wandelen'),km),lt=best(ACTS,hrs);
+ $('rec_oth').innerHTML=(lrd?rrow('Langste fietsrit',fmt(km(lrd),1)+' km',lrd):'')+(lw?rrow('Langste wandeling',fmt(km(lw),1)+' km',lw):'')+(lt?rrow('Langste activiteit',hm(hrs(lt))+' uur · '+grp(lt),lt):'');
+ $('r_list').innerHTML=rows(all.slice(-15).reverse())}
+const yrs={};ACTS.forEach(a=>{const y=dateOf(a).slice(0,4);(yrs[y]??={n:0,k:0,h:0,c:0});yrs[y].n++;yrs[y].k+=km(a);yrs[y].h+=hrs(a);yrs[y].c+=a.elevationGain||0});
+let cumChart;
+function training(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));
+ $('t_tiles').innerHTML=tile('Uren',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),1)+tile('Sessies',fmt(c.length),'',c.length,p.length,1)+tile('Per week',fmt(sum(c,hrs)/Math.max(1,(R||Math.max(1,(new Date(todayS)-new Date(dateOf(ACTS[0])))/864e5))/7),1),'uur')+tile('Actieve dagen',fmt(new Set(c.map(dateOf)).size),'',new Set(c.map(dateOf)).size,new Set(p.map(dateOf)).size,1);
+ const ms=[...new Set(c.map(a=>dateOf(a).slice(0,7)))].sort();
+ mk('t_month',{type:'bar',data:{labels:ms,datasets:GROUPS.map(g=>({label:g,backgroundColor:COL[g],data:ms.map(m=>sum(c.filter(a=>dateOf(a).startsWith(m)&&grp(a)===g),hrs))}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:14}},y:{stacked:true}}}});
+ const it=series('intensity');if(it)mk('t_int',{type:'bar',data:{labels:it.labels,datasets:[{data:it.data,backgroundColor:'#fbbf24'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}}}}});
+ const gc=GROUPS.map(g=>[g,c.filter(a=>grp(a)===g).length]).filter(t=>t[1]);
+ mk('t_sports',{type:'bar',data:{labels:gc.map(t=>t[0]),datasets:[{data:gc.map(t=>t[1]),backgroundColor:gc.map(t=>COL[t[0]])}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}});
+ const cs=$('cs'),cm=$('cm');if(!cs.options.length)cs.innerHTML='<option value="">Alle sporten</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');
+ const draw=()=>{const g=cs.value,m=cm.value,f=m==='h'?hrs:km;const ys=Object.keys(yrs).sort().slice(-8);
+  const ds=ys.map((y,i)=>{const arr=new Array(366).fill(0);ACTS.filter(a=>dateOf(a).startsWith(y+'-')&&(!g||grp(a)===g)).forEach(a=>{const d=new Date(dateOf(a)),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);arr[doy-1]+=f(a)});
+   let s=0;const lim=+y===thisY?Math.floor((Date.now()-new Date(thisY,0,0))/864e5):366;return{label:y,data:arr.slice(0,lim).map(v=>s+=v),borderColor:PAL[i%PAL.length],borderWidth:+y===thisY?3:1.2,pointRadius:0}});
+  cumChart?.destroy();cumChart=new Chart('cum',{type:'line',data:{labels:Array.from({length:366},(_,i)=>i+1),datasets:ds},options:{maintainAspectRatio:false,animation:false,scales:{x:{ticks:{maxTicksLimit:12,callback:(v,i)=>new Date(2001,0,i+1).toLocaleDateString('nl-NL',{month:'short'})}}},interaction:{mode:'nearest',intersect:false}}});charts.push(cumChart)};
+ cs.onchange=cm.onchange=draw;draw();
+ $('years').innerHTML='<tr><th>Jaar</th><th>Act.</th><th>Km</th><th>Uren</th><th>Hm</th></tr>'+Object.keys(yrs).sort().reverse().map(y=>`<tr><td>${y}</td><td>${yrs[y].n}</td><td>${fmt(yrs[y].k)}</td><td>${fmt(yrs[y].h)}</td><td>${fmt(yrs[y].c)}</td></tr>`).join('')}
+function kracht(){const all=ACTS.filter(a=>grp(a)==='Kracht'),c=all.filter(a=>inR(dateOf(a))),p=all.filter(a=>inP(dateOf(a)));
+ if(!all.length){$('p-kracht').innerHTML='<div class="empty">Geen krachttrainingen gevonden.</div>';return}
+ const hr=l=>avg(l.filter(a=>a.averageHR).map(a=>a.averageHR));
+ $('k_tiles').innerHTML=tile('Sessies',fmt(c.length),'',c.length,p.length,1)+tile('Tijd',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),1)+tile('Gem. duur',c.length?fmt(sum(c,hrs)*60/c.length):'-','min')+tile('Gem. hartslag',hr(c)?fmt(hr(c)):'-','bpm',hr(c),hr(p),0);
+ const ws=weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()||'0000-01-01'));
+ mk('k_wk',{type:'bar',data:{labels:ws,datasets:[{data:ws.map(w=>c.filter(a=>wk(dateOf(a))===w).length),backgroundColor:'#fb923c'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}},y:{ticks:{precision:0}}}}});
+ const ms=[...new Set(c.map(a=>dateOf(a).slice(0,7)))].sort();
+ mk('k_dur',{type:'line',data:{labels:ms,datasets:[{data:ms.map(m=>{const l=c.filter(a=>dateOf(a).startsWith(m));return sum(l,hrs)*60/l.length}),borderColor:'#fb923c',borderWidth:1.8,pointRadius:2,tension:.25}]},options:{plugins:{legend:{display:false}}}});
+ $('k_list').innerHTML=rows(all.slice(-15).reverse())}
+const H=[['sleepSec','Slaap (uur)','#a78bfa',1/3600],['hrv','HRV (ms, nacht)','#34d399',1],['restHR','Rusthartslag (bpm)','#60a5fa',1],['stress','Stress (0-100)','#fb923c',1],['bbHigh','Body Battery, piek','#34d399',1],['steps','Stappen per dag','#2dd4bf',1],['intensity','Intensiteitsminuten','#fbbf24',1]];
+function herstel(){$('h_charts').innerHTML='';let n=0;H.forEach(([k,t,c,s])=>{const se=series(k,s);if(!se||!se.data.length)return;n++;
+  $('h_charts').insertAdjacentHTML('beforeend',`<div class="card"><div class="lab">${t}</div><div class="chart"><canvas id="h_${k}"></canvas></div></div>`);
+  mk('h_'+k,{type:'line',data:{labels:se.labels,datasets:[{data:se.data,borderColor:c,backgroundColor:c+'22',fill:true,borderWidth:1.6,pointRadius:0,tension:.25}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}}}}})});
+ $('h_none').textContent=n?'':'Geen herstelgegevens gevonden in deze periode.'}
+let shown=100;
+function activiteiten(){const fs=$('fs'),fy=$('fy'),q=$('q'),more=$('more');
+ if(!fs.options.length){fs.innerHTML='<option value="">Alle sporten</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');fy.innerHTML='<option value="">Alle jaren</option>'+Object.keys(yrs).sort().reverse().map(y=>`<option>${y}</option>`).join('')}
+ const list=()=>{const t=q.value.toLowerCase();const L=ACTS.filter(a=>(!fs.value||grp(a)===fs.value)&&(!fy.value||dateOf(a).startsWith(fy.value))&&(!t||(a.name||'').toLowerCase().includes(t))).reverse();
+  $('list').innerHTML=rows(L.slice(0,shown));more.style.display=L.length>shown?'':'none';more.textContent=`Toon meer (${L.length-shown} te gaan)`};
+ q.oninput=fs.onchange=fy.onchange=()=>{shown=100;list()};more.onclick=()=>{shown+=200;list()};list();
+ const perDay={};ACTS.forEach(a=>perDay[dateOf(a)]=(perDay[dateOf(a)]||0)+hrs(a));let hh='';
+ Object.keys(yrs).sort().reverse().forEach(y=>{const off=(new Date(+y,0,1).getDay()+6)%7,n=(+y%4==0)?366:365;let c='<i style="visibility:hidden"></i>'.repeat(off);
+  for(let i=0;i<n;i++){const s=dstr(new Date(+y,0,1+i)),v=perDay[s]||0,l=v===0?'':v<.5?'l1':v<1?'l2':v<2?'l3':'l4';c+=`<i class="${l}" title="${s}: ${v?hm(v)+' uur':'rust'}"></i>`}
+  hh+=`<div class="hy"><b>${y}</b><div class="hg">${c}</div></div>`});$('heat').innerHTML=hh}
+const TITLES={overzicht:'Overzicht',hardlopen:'Hardlopen',training:'Training',kracht:'Kracht',herstel:'Slaap & herstel',activiteiten:'Activiteiten'},FN={overzicht,hardlopen,training,kracht,herstel,activiteiten};
+function render(){charts.forEach(c=>c.destroy());charts=[];document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+PAGE));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===PAGE));$('ttl').textContent=TITLES[PAGE];
+ $('pills').style.display=PAGE==='activiteiten'?'none':'';flags();FN[PAGE]()}
+const RG=[[7,'7d'],[30,'30d'],[90,'90d'],[180,'180d'],[365,'1 jaar'],[0,'Alles']];
+$('pills').innerHTML=RG.map(([v,l])=>`<button data-r="${v}">${l}</button>`).join('');
+function pills(){document.querySelectorAll('#pills button').forEach(b=>b.classList.toggle('on',+b.dataset.r===R))}
+$('pills').onclick=e=>{const b=e.target.closest('button');if(!b)return;R=+b.dataset.r;pills();render()};
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{PAGE=a.dataset.p;location.hash=PAGE;render();scrollTo(0,0)});
+const h0=location.hash.slice(1);if(FN[h0])PAGE=h0;
+const first=ACTS[0]&&dateOf(ACTS[0]),last=ACTS.length&&dateOf(ACTS[ACTS.length-1]);
+$('sub').textContent=ACTS.length?`${first} t/m ${last} · bijgewerkt ${new Date(BUILT).toLocaleString('nl-NL')}`:'Nog geen activiteiten gevonden';
+$('foot').textContent=ACTS.length+' activiteiten';
+pills();render();
 </script></body></html>
