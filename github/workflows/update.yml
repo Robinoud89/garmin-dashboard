@@ -1,0 +1,38 @@
+name: Update dashboard
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: dashboard, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Data ophalen
+        env:
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
+        run: python fetch.py
+      - name: Dashboard bouwen
+        env:
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
+        run: python build.py
+      - name: Versleutelde data bewaren
+        run: |
+          git config user.name "dashboard-bot"; git config user.email "bot@users.noreply.github.com"
+          git add data/raw.enc
+          git diff --cached --quiet || (git commit -m "Data bijgewerkt" && git push)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4
