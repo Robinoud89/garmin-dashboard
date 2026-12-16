@@ -170,8 +170,10 @@ function kracht(){const all=ACTS.filter(a=>grp(a)==='Kracht'),c=all.filter(a=>in
  mk('k_dur',{type:'line',data:{labels:ms,datasets:[{data:ms.map(m=>{const l=c.filter(a=>dateOf(a).startsWith(m));return sum(l,hrs)*60/l.length}),borderColor:'#fb923c',borderWidth:1.8,pointRadius:2,tension:.25}]},options:{plugins:{legend:{display:false}}}});
  const ex={};c.forEach(a=>(a.ex||[]).forEach(s=>{const e=(ex[s.category]??={sets:0,reps:0,vol:0,max:0});e.sets+=s.sets||0;e.reps+=s.reps||0;e.vol+=s.volume||0;e.max=Math.max(e.max,s.maxWeight||0)}));
  const g=Math.max(0,...all.flatMap(a=>(a.ex||[]).map(s=>s.maxWeight||0)))>=1000?1000:1,wt=v=>fmt(v/g,v/g<10?1:0);
- const ek=Object.keys(ex).sort((x,y)=>ex[y].vol-ex[x].vol);
- $('k_ex').innerHTML=ek.length?'<tr><th>Oefening</th><th>Sets</th><th>Herhalingen</th><th>Volume (kg)</th><th>Zwaarst (kg)</th></tr>'+ek.map(k=>`<tr><td>${String(k).replace(/_/g,' ').toLowerCase()}</td><td>${ex[k].sets}</td><td>${ex[k].reps}</td><td>${wt(ex[k].vol)}</td><td>${wt(ex[k].max)}</td></tr>`).join(''):'<tr><td>Geen oefeningdata in deze periode</td></tr>';
+ const hasW=Object.values(ex).some(e=>e.vol>0||e.max>0);
+ const ek=Object.keys(ex).sort((x,y)=>hasW?ex[y].vol-ex[x].vol:ex[y].sets-ex[x].sets);
+ const nm=k=>k==='UNKNOWN'?'onbekend':String(k).replace(/_/g,' ').toLowerCase();
+ $('k_ex').innerHTML=ek.length?'<tr><th>Oefening</th><th>Sets</th><th>Herhalingen</th>'+(hasW?'<th>Volume (kg)</th><th>Zwaarst (kg)</th>':'')+'</tr>'+ek.map(k=>`<tr><td>${nm(k)}</td><td>${ex[k].sets}</td><td>${ex[k].reps}</td>${hasW?`<td>${wt(ex[k].vol)}</td><td>${wt(ex[k].max)}</td>`:''}</tr>`).join(''):'<tr><td>Geen oefeningdata in deze periode</td></tr>';
  $('k_list').innerHTML=rows(all.slice(-15).reverse())}
 const H=[['sleepSec','Slaap (uur)','#a78bfa',1/3600],['hrv','HRV (ms, nacht)','#34d399',1],['restHR','Rusthartslag (bpm)','#60a5fa',1],['stress','Stress (0-100)','#fb923c',1],['bbHigh','Body Battery, piek','#34d399',1],['steps','Stappen per dag','#2dd4bf',1],['intensity','Intensiteitsminuten','#fbbf24',1],['resp','Ademhaling (per min)','#38bdf8',1],['sleepScore','Slaapscore','#a78bfa',1]];
 function herstel(){$('h_charts').innerHTML='';let n=0;H.forEach(([k,t,c,s])=>{const se=series(k,s);if(!se||!se.data.length)return;n++;
