@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garmin dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1f;--mute:#777;--line:#e6e2d8}
+*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,Segoe UI,sans-serif;padding:20px;max-width:1200px}
+h1{font:600 32px Georgia,serif;margin:0}h2{font:600 24px Georgia,serif;margin:34px 0 12px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.sub{color:var(--mute);font-size:13px}
+.btn{background:#1d1d1f;color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.big{font:600 32px Georgia,serif}.big small{font:13px sans-serif;color:var(--mute)}
+.chart{height:200px}.tall{height:280px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:11px;text-transform:uppercase}td:first-child,th:first-child{text-align:left}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+</style></head><body>
+<div class="top"><div><h1>Garmin dashboard</h1><div class="sub" id="sub"></div></div>
+<a class="btn" href="__REFRESH__" target="_blank" rel="noopener">↻ Vernieuwen</a></div>
+<div class="grid" id="tiles"></div>
+<h2>Activiteiten</h2>
+<div class="card"><div class="lab">Uren per maand, per sport</div><div class="tall"><canvas id="monthly"></canvas></div></div>
+<div class="two" style="margin-top:12px">
+ <div class="card"><div class="lab">Per jaar</div><table id="years"></table></div>
+ <div class="card"><div class="lab">Aantal per sport</div><div class="chart"><canvas id="sports"></canvas></div></div>
+</div>
+<div class="card" style="margin-top:12px"><div class="lab">Elke run: tempo over tijd (min/km)</div><div class="tall"><canvas id="pace"></canvas></div></div>
+<h2>Gezondheid</h2>
+<div class="two" id="health"></div>
+<script>
+const ACTS=__ACTS__, DAILY=__DAILY__;
+const SPORT={running:'Run',trail_running:'Run',treadmill_running:'Run',cycling:'Bike',indoor_cycling:'Bike',road_biking:'Bike',mountain_biking:'Bike',lap_swimming:'Swim',open_water_swimming:'Swim',strength_training:'Strength',walking:'Walk/Hike',hiking:'Walk/Hike'};
+const COL={Run:'#2b3fe0',Bike:'#e8581c',Swim:'#2fae6b',Strength:'#e0b020','Walk/Hike':'#d9577f',Other:'#7a40d0'};
+const sp=a=>SPORT[a.type]||'Other', hrs=a=>(a.movingDuration||a.duration||0)/3600, km=a=>(a.distance||0)/1000;
+const fmt=n=>Math.round(n).toLocaleString('nl-NL');
+const dateOf=a=>(a.startTimeLocal||'').slice(0,10);
+const first=ACTS[0]&&dateOf(ACTS[0]), last=ACTS.length&&dateOf(ACTS[ACTS.length-1]);
+document.getElementById('sub').textContent=ACTS.length?`${first} t/m ${last} · gebouwd ${new Date().toLocaleString('nl-NL')}`:'Nog geen activiteiten gevonden';
+const totH=ACTS.reduce((s,a)=>s+hrs(a),0), totK=ACTS.reduce((s,a)=>s+km(a),0), climb=ACTS.reduce((s,a)=>s+(a.elevationGain||0),0);
+document.getElementById('tiles').innerHTML=[['Activiteiten',fmt(ACTS.length),''],['Afstand',fmt(totK),'km'],['Beweegtijd',fmt(totH),'uur'],['Hoogtemeters',fmt(climb),'m']]
+ .map(t=>`<div class="card"><div class="lab">${t[0]}</div><div class="big">${t[1]} <small>${t[2]}</small></div></div>`).join('');
+Chart.defaults.font.family='-apple-system,sans-serif';
+const months=[...new Set(ACTS.map(a=>dateOf(a).slice(0,7)))].sort();
+new Chart('monthly',{type:'bar',data:{labels:months,datasets:Object.keys(COL).map(s=>({label:s,backgroundColor:COL[s],data:months.map(m=>ACTS.filter(a=>dateOf(a).startsWith(m)&&sp(a)===s).reduce((x,a)=>x+hrs(a),0))}))},options:{maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'uren'}}}}});
+const yrs={};ACTS.forEach(a=>{const y=dateOf(a).slice(0,4);(yrs[y]??={n:0,k:0,h:0,c:0});yrs[y].n++;yrs[y].k+=km(a);yrs[y].h+=hrs(a);yrs[y].c+=a.elevationGain||0});
+document.getElementById('years').innerHTML='<tr><th>Jaar</th><th>Act.</th><th>Km</th><th>Uren</th><th>Hm</th></tr>'+Object.keys(yrs).sort().reverse().map(y=>`<tr><td>${y}</td><td>${yrs[y].n}</td><td>${fmt(yrs[y].k)}</td><td>${fmt(yrs[y].h)}</td><td>${fmt(yrs[y].c)}</td></tr>`).join('');
+const cnt={};ACTS.forEach(a=>cnt[a.type||'other']=(cnt[a.type||'other']||0)+1);
+const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
+new Chart('sports',{type:'bar',data:{labels:top.map(t=>t[0]),datasets:[{data:top.map(t=>t[1]),backgroundColor:'#2b3fe0'}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+const runs=ACTS.filter(a=>sp(a)==='Run'&&km(a)>1.6&&a.averageSpeed>0);
+new Chart('pace',{type:'scatter',data:{datasets:[{data:runs.map(a=>({x:new Date(dateOf(a)).getTime(),y:1000/a.averageSpeed/60,km:km(a),hr:a.averageHR})),backgroundColor:'rgba(43,63,224,.55)',pointRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${new Date(c.raw.x).toLocaleDateString('nl-NL')} · ${c.raw.km.toFixed(1)} km · ${c.raw.y.toFixed(2)} min/km · HR ${c.raw.hr??'-'}`}}},scales:{x:{type:'linear',ticks:{callback:v=>new Date(v).toLocaleDateString('nl-NL',{month:'short',year:'2-digit'})}},y:{reverse:true,title:{display:true,text:'min/km'}}}}});
+const days=Object.keys(DAILY).sort();
+function weekly(key,scale=1){const w={};days.forEach(d=>{const v=DAILY[d][key];if(v==null)return;const dt=new Date(d);dt.setDate(dt.getDate()-((dt.getDay()+6)%7));const k=dt.toISOString().slice(0,10);(w[k]??=[]).push(v*scale)});const ks=Object.keys(w).sort();return{labels:ks,data:ks.map(k=>w[k].reduce((a,b)=>a+b,0)/w[k].length)}}
+const H=[['stress','Stress (0-100)','#4b3fd0',1],['bbHigh','Body Battery piek','#2fae6b',1],['intensity','Intensiteitsminuten per dag','#e0a010',1],['hrv','HRV (nacht, ms)','#e8581c',1],['sleepSec','Slaap (uren)','#2b3fe0',1/3600],['restHR','Rusthartslag','#7a40d0',1],['steps','Stappen per dag','#2fae6b',1]];
+H.forEach(([k,t,c,s])=>{const w=weekly(k,s);if(!w.data.length)return;const avg=w.data.slice(-1)[0];
+ document.getElementById('health').insertAdjacentHTML('beforeend',`<div class="card"><div class="lab">${t} · laatste week</div><div class="big">${avg.toFixed(k==='sleepSec'?1:0)}</div><div class="chart"><canvas id="h_${k}"></canvas></div></div>`);
+ new Chart('h_'+k,{type:'line',data:{labels:w.labels,datasets:[{data:w.data,borderColor:c,borderWidth:1.5,pointRadius:0,tension:.25}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:6}}}}})});
+</script></body></html>
