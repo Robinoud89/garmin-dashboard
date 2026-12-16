@@ -55,6 +55,17 @@ while s >= first - timedelta(days=27) and time.time() - T0 < BUDGET * 0.4:
         time.sleep(0.2)
     s -= timedelta(days=28)
 print(f"extra: {n_ok} ok, {n_err} fout")
+# hartslagzones uit het Garmin-profiel
+try:
+    import inspect
+    _fn = client.get_heart_rate_zones
+    _ps = [p for p in inspect.signature(_fn).parameters.values() if p.default is p.empty and p.kind in (p.POSITIONAL_OR_KEYWORD, p.POSITIONAL_ONLY)]
+    print("hrzones parameters:", [p.name for p in _ps])
+    _r, _err = retry(_fn, *[date.today().isoformat()] * len(_ps), n=2)
+    if _r is not None: det["hrz"] = _r
+    print("hrzones:", "ok" if _r is not None else "fout " + str(_err))
+except Exception as ex:
+    print("hrzones mislukt:", type(ex).__name__, str(ex)[:80])
 save()
 
 # ---- 2) per run: splits, hartslag, route uit het FIT-bestand
