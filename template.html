@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
  <div class="card" id="vocard" style="margin-bottom:12px"><div class="lab">VO2max</div><div class="chart"><canvas id="r_vo"></canvas></div></div>
  <div class="card" id="zcard"><div class="lab">Hartslagzones per week (minuten)</div><div class="chart"><canvas id="r_z"></canvas></div><div class="sub" id="znote"></div></div>
  <h2>Records (alle jaren)</h2><div class="two"><div class="card"><table id="rec_run"></table></div><div class="card"><table id="rec_oth"></table></div></div>
- <h2>Recente runs (klik voor route en splits)</h2><div class="card"><table class="tl" id="r_list"></table></div></section>
+ <h2>Recente runs (klik voor route en splits)</h2><div class="card"><table class="tl" id="r_list"></table><button class="more" id="r_more">Toon meer</button></div></section>
 <section class="page" id="p-training"><div class="grid" id="t_tiles"></div>
  <div class="card"><div class="lab">Uren per maand, per sport</div><div class="tall"><canvas id="t_month"></canvas></div></div>
  <div class="two" style="margin-top:12px"><div class="card"><div class="lab">Intensiteitsminuten per week</div><div class="chart"><canvas id="t_int"></canvas></div></div><div class="card"><div class="lab">Aantal per sport</div><div class="chart"><canvas id="t_sports"></canvas></div></div></div>
@@ -75,7 +75,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
 <div class="two" style="margin-top:12px"><div class="card"><div class="lab">Route</div><svg id="mroute" viewBox="0 0 300 220" style="width:100%;height:250px"></svg></div><div class="card"><div class="lab">Tempo en hartslag per km</div><div class="chart"><canvas id="m_sp"></canvas></div></div></div>
 <div class="card"><div class="lab">Tijd per hartslagzone (min)</div><div class="chart" style="height:160px"><canvas id="m_z"></canvas></div></div></div></div>
 <script>
-const ACTS=__ACTS__, DAILY=__DAILY__, BUILT=__BUILT__, DET=__DET__;
+const ACTS=__ACTS__, DAILY=__DAILY__, BUILT=__BUILT__, DET=__DET__, HRZ=__HRZ__;
 const BASE={running:'Hardlopen',trail_running:'Hardlopen',treadmill_running:'Hardlopen',track_running:'Hardlopen',virtual_run:'Hardlopen',cycling:'Fietsen',indoor_cycling:'Fietsen',road_biking:'Fietsen',mountain_biking:'Fietsen',gravel_cycling:'Fietsen',virtual_ride:'Fietsen',lap_swimming:'Zwemmen',open_water_swimming:'Zwemmen',strength_training:'Kracht',walking:'Wandelen',hiking:'Wandelen'};
 const NL={yoga:'Yoga',pilates:'Pilates',hiit:'HIIT',cardio:'Cardio',elliptical:'Crosstrainer',stair_stepper:'Traptrainer',indoor_cardio:'Cardio',padel:'Padel',tennis:'Tennis',resort_skiing_snowboarding:'Skiën',skate_skiing:'Langlaufen',rowing:'Roeien',indoor_rowing:'Roeien',stand_up_paddleboarding:'Suppen',other:'Overig'};
 const pretty=k=>NL[k]||(k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()));
@@ -155,7 +155,7 @@ function hardlopen(){const all=ACTS.filter(a=>isRun(a)&&km(a)>1.6&&speed(a)>0),c
  const lr=best(all,km),mc=best(all,a=>a.elevationGain||0);h+=rrow('Langste run',fmt(km(lr),1)+' km',lr)+(mc?rrow('Meeste hoogtemeters',fmt(mc.elevationGain||0)+' m',mc):'');$('rec_run').innerHTML=h;
  const rides=ACTS.filter(a=>grp(a)==='Fietsen'),lrd=best(rides,km),lw=best(ACTS.filter(a=>grp(a)==='Wandelen'),km),lt=best(ACTS,hrs);
  $('rec_oth').innerHTML=(lrd?rrow('Langste fietsrit',fmt(km(lrd),1)+' km',lrd):'')+(lw?rrow('Langste wandeling',fmt(km(lw),1)+' km',lw):'')+(lt?rrow('Langste activiteit',hm(hrs(lt))+' uur · '+grp(lt),lt):'');
- $('r_list').innerHTML=rows(all.slice(-15).reverse());zones(c);splitRecs(all)}
+ const rl=all.slice().reverse();let rs=15;const rf=()=>{$('r_list').innerHTML=rows(rl.slice(0,rs));$('r_more').style.display=rl.length>rs?'':'none';$('r_more').textContent=`Toon meer (${rl.length-rs} te gaan)`};$('r_more').onclick=()=>{rs+=50;rf()};rf();zones(c);splitRecs(all)}
 const yrs={};ACTS.forEach(a=>{const y=dateOf(a).slice(0,4);(yrs[y]??={n:0,k:0,h:0,c:0});yrs[y].n++;yrs[y].k+=km(a);yrs[y].h+=hrs(a);yrs[y].c+=a.elevationGain||0});
 let cumChart;
 function training(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));
@@ -204,16 +204,16 @@ function activiteiten(){const fs=$('fs'),fy=$('fy'),q=$('q'),more=$('more');
   hh+=`<div class="hy"><b>${y}</b><div class="hg">${c}</div></div>`});$('heat').innerHTML=hh}
 const HRMAX=(()=>{const lim=ago(730);let v=ACTS.filter(a=>isRun(a)&&a.maxHR>100&&a.maxHR<230&&dateOf(a)>=lim).map(a=>a.maxHR).sort((x,y)=>x-y);if(v.length<5)v=ACTS.filter(a=>a.maxHR>100&&a.maxHR<230).map(a=>a.maxHR).sort((x,y)=>x-y);return v.length?Math.round(v[Math.floor(v.length*.98)]):190})();
 const ZN=['Z1 herstel','Z2 aeroob','Z3 tempo','Z4 drempel','Z5 maximaal'],ZC=['#64748b','#34d399','#fbbf24','#fb923c','#f87171'];
-const zoneOf=b=>{const p=b/HRMAX;return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4};
+const zoneOf=b=>{if(HRZ)return b>=HRZ[4]?4:b>=HRZ[3]?3:b>=HRZ[2]?2:b>=HRZ[1]?1:0;const p=b/HRMAX;return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4};
 function zmin(d){const z=[0,0,0,0,0];const h=d&&d.h;if(h)for(const k in h)z[zoneOf(+k+2.5)]+=h[k]/60;return z}
 function zones(c){const cc=c.filter(a=>DET[a.id]&&DET[a.id].h);if(!cc.length){$('zcard').style.display='none';return}$('zcard').style.display='';
  const ws=bucketsIn();
  const per=ws.map(w=>{const z=[0,0,0,0,0];cc.filter(a=>bk(dateOf(a))===w).forEach(a=>zmin(DET[a.id]).forEach((m,i)=>z[i]+=m));return z});
  const tot=[0,1,2,3,4].map(i=>per.reduce((s,z)=>s+z[i],0)),all=tot.reduce((a,b)=>a+b,0);
- $('znote').textContent=`Zones op basis van je hoogste gemeten hartslag (${HRMAX} bpm). ${all?fmt((tot[0]+tot[1])/all*100)+'% van je looptijd zat in Z1-Z2 (richtlijn: circa 80%).':''}`;
+ $('znote').textContent=`${HRZ?`Zones volgens je Garmin-profiel${HRZ[5]?` (maximaal ${HRZ[5]} bpm)`:''}.`:`Zones geschat uit je hoogste gemeten hartslag (${HRMAX} bpm).`} ${all?fmt((tot[0]+tot[1])/all*100)+'% van je looptijd zat in Z1-Z2 (richtlijn: circa 80%).':''}`;
  mk('r_z',{type:'bar',data:{labels:ws,datasets:ZN.map((n,i)=>({label:n,backgroundColor:ZC[i],data:per.map(z=>z[i])}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:10}},y:{stacked:true}}}})}
 const tf=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-function splitRecs(all){const out=[];[[1,'Snelste 1 km'],[5,'Snelste 5 km'],[10,'Snelste 10 km'],[21,'Snelste 21 km']].forEach(([k,l])=>{let b=null;all.forEach(a=>{const sp=DET[a.id]&&DET[a.id].sp;if(!sp||sp.length<k||sp.some(x=>!(x[0]>=150)))return;let s=0;for(let i=0;i<sp.length;i++){s+=sp[i][0];if(i>=k)s-=sp[i-k][0];if(i>=k-1&&(!b||s<b.s))b={s,a}}});if(b)out.push(rrow(l,`${tf(b.s)} · ${mmss(b.s/k/60)} /km`,b.a))});
+function splitRecs(all){const out=[];[[1,'Snelste 1 km'],[5,'Snelste 5 km'],[10,'Snelste 10 km'],[21,'Snelste 21 km']].forEach(([k,l])=>{let b=null;all.forEach(a=>{const sp=DET[a.id]&&DET[a.id].sp;if(!sp||sp.length<k||sp.some(x=>!(x[0]>=165)))return;let s=0;for(let i=0;i<sp.length;i++){s+=sp[i][0];if(i>=k)s-=sp[i-k][0];if(i>=k-1&&(!b||s<b.s))b={s,a}}});if(b)out.push(rrow(l,`${tf(b.s)} · ${mmss(b.s/k/60)} /km`,b.a))});
  if(out.length)$('rec_run').innerHTML=out.join('')+$('rec_run').innerHTML}
 let mch=[];
 function showRun(id){const a=ACTS.find(x=>String(x.id)===String(id)),d=DET[id];if(!a||!d)return;
