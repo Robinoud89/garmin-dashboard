@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
 .hg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:2px}.hg i{border-radius:2px;background:#18222e}
 .l1{background:#134e4a!important}.l2{background:#0f766e!important}.l3{background:#14b8a6!important}.l4{background:#5eead4!important}
 .more{margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;color:var(--ink);cursor:pointer}
-.clk{cursor:pointer}.clk:hover td{background:#17202c}.mo{position:fixed;inset:0;background:rgba(5,8,12,.82);z-index:20;overflow:auto;padding:20px}.mo[hidden]{display:none}.mb{max-width:980px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.sc{overflow-x:auto;overflow-y:hidden}.clk{cursor:pointer}.clk:hover td{background:#17202c}.mo{position:fixed;inset:0;background:rgba(5,8,12,.82);z-index:20;overflow:auto;padding:20px}.mo[hidden]{display:none}.mb{max-width:980px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
 .empty{color:var(--mute);padding:20px 4px}.page{display:none}.page.on{display:block}
 @media(max-width:760px){nav{top:auto;width:auto;right:0;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:6px;justify-content:space-around}.logo,nav .foot{display:none}nav a{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 8px}main{margin-left:0;padding:16px 14px 90px}.two{grid-template-columns:1fr}}
 </style></head><body>
@@ -55,6 +55,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
 <section class="page" id="p-hardlopen"><div class="grid" id="r_tiles"></div>
  <div class="two"><div class="card"><div class="lab">Kilometers per week</div><div class="chart"><canvas id="r_km"></canvas></div></div><div class="card"><div class="lab">Gemiddeld tempo per week (min/km)</div><div class="chart"><canvas id="r_pace"></canvas></div></div></div>
  <div class="card"><div class="lab">Elke run: tempo (min/km)</div><div class="tall"><canvas id="r_sc"></canvas></div></div>
+ <div class="card" id="vocard" style="margin-bottom:12px"><div class="lab">VO2max</div><div class="chart"><canvas id="r_vo"></canvas></div></div>
  <div class="card" id="zcard"><div class="lab">Hartslagzones per week (minuten)</div><div class="chart"><canvas id="r_z"></canvas></div><div class="sub" id="znote"></div></div>
  <h2>Records (alle jaren)</h2><div class="two"><div class="card"><table id="rec_run"></table></div><div class="card"><table id="rec_oth"></table></div></div>
  <h2>Recente runs (klik voor route en splits)</h2><div class="card"><table class="tl" id="r_list"></table></div></section>
@@ -97,10 +98,15 @@ const $=id=>document.getElementById(id);
 const inR=s=>!R||s>=ago(R),inP=s=>R&&s>=ago(2*R)&&s<ago(R);
 Chart.defaults.color='#7d8b9a';Chart.defaults.borderColor='#1f2a38';Chart.defaults.font.family='-apple-system,Segoe UI,sans-serif';Chart.defaults.font.size=11;
 Chart.defaults.plugins.legend.labels.boxWidth=10;Chart.defaults.plugins.tooltip.backgroundColor='#0a0e13';Chart.defaults.plugins.tooltip.borderColor='#1f2a38';Chart.defaults.plugins.tooltip.borderWidth=1;
-function mk(id,cfg){const el=$(id);if(!el)return;cfg.options=Object.assign({maintainAspectRatio:false,animation:false},cfg.options||{});charts.push(new Chart(el,cfg))}
+function mk(id,cfg){const el=$(id);if(!el)return;cfg.options=Object.assign({maintainAspectRatio:false,animation:false},cfg.options||{});
+ const box=el.parentElement;let sc=box.parentElement;if(!sc.classList.contains('sc')){sc=document.createElement('div');sc.className='sc';box.parentNode.insertBefore(sc,box);sc.appendChild(box)}
+ const n=(cfg.data.labels||[]).length,wide=R===0&&n>36&&cfg.type!=='scatter'&&cfg.options.indexAxis!=='y';box.style.width=wide?n*16+'px':'';box.style.minWidth=wide?'100%':'';
+ charts.push(new Chart(el,cfg));if(wide)sc.scrollLeft=sc.scrollWidth}
 function wk(s){const d=new Date(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return dstr(d)}
 function weeksIn(from){const a=from||(ACTS[0]?dateOf(ACTS[0]):todayS);const out=[];let d=new Date(wk(a));const e=new Date(todayS);while(d<=e){out.push(dstr(d));d.setDate(d.getDate()+7)}return out}
 const rangeFrom=()=>R?ago(R):null;
+const bk=d=>R===0?d.slice(0,7):wk(d);
+function bucketsIn(){if(R!==0)return weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()));const out=[],a=ACTS[0]?dateOf(ACTS[0]):todayS,e=todayS.slice(0,7);let y=+a.slice(0,4),m=+a.slice(5,7);for(;;){const k=y+'-'+String(m).padStart(2,'0');out.push(k);if(k>=e)break;m++;if(m>12){m=1;y++}}return out}
 function spark(vals,color){const v=vals.filter(x=>x!=null);if(v.length<3)return'';const mn=Math.min(...v),mx=Math.max(...v),w=120,h=30,n=v.length;
  const pts=v.map((x,i)=>`${(i/(n-1)*w).toFixed(1)},${(h-3-(mx===mn?.5:(x-mn)/(mx-mn))*(h-6)).toFixed(1)}`).join(' ');
  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="1.6" points="${pts}"/></svg>`}
@@ -112,7 +118,7 @@ function dtile(lab,key,unit,good,color,scale=1,dec=0){const c=dv(key,scale),p=dv
  const a=avg(c.map(x=>x.v)),b=p.length?avg(p.map(x=>x.v)):null;return tile(lab,fmt(a,dec),unit,a,b,good,c.map(x=>x.v),color)}
 // samengevatte reeks (dag of week gemiddelde)
 function series(key,scale=1){const c=dv(key,scale);if(!c.length)return null;if(R&&R<=120)return{labels:c.map(x=>x.d.slice(5)),data:c.map(x=>x.v)};
- const w={};c.forEach(x=>(w[wk(x.d)]??=[]).push(x.v));const ks=Object.keys(w).sort();return{labels:ks,data:ks.map(k=>avg(w[k]))}}
+ const w={};c.forEach(x=>(w[bk(x.d)]??=[]).push(x.v));const ks=Object.keys(w).sort();return{labels:ks,data:ks.map(k=>avg(w[k]))}}
 // waarschuwing + vlaggen
 const ageD=(Date.now()-BUILT)/864e5,lastD=ACTS.length?(Date.now()-new Date(dateOf(ACTS[ACTS.length-1])))/864e5:999;
 const wm=[];if(ageD>2.5)wm.push(`De laatste update is ${Math.floor(ageD)} dagen geleden. Controleer de Garmin-sleutel (die verloopt na maximaal een jaar) of start een vernieuwing.`);else if(lastD>30)wm.push(`De laatste activiteit is ${Math.floor(lastD)} dagen geleden.`);
@@ -124,11 +130,11 @@ function flags(){const f=[];const last=(k,n,off=0)=>days.filter(d=>d>=ago(n+off)
  const h=f.map(x=>`<div class="flag ${x[0]}">${x[1]}</div>`).join('');$('flags').innerHTML=h;$('flags2').innerHTML=h}
 // pagina's
 function overzicht(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));
- const wkS=(l,f)=>{const m={};l.forEach(a=>m[wk(dateOf(a))]=(m[wk(dateOf(a))]||0)+f(a));return weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()||'0000-01-01')).map(w=>m[w]||0)};
+ const wkS=(l,f)=>{const m={};l.forEach(a=>m[bk(dateOf(a))]=(m[bk(dateOf(a))]||0)+f(a));return bucketsIn().map(w=>m[w]||0)};
  $('o_tiles').innerHTML=tile('Activiteiten',fmt(c.length),'',c.length,p.length,1,wkS(c,()=>1),'#2dd4bf')+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),1,wkS(c,km),'#60a5fa')+tile('Tijd',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),1,wkS(c,hrs),'#fbbf24')+tile('Hoogtemeters',fmt(sum(c,a=>a.elevationGain||0)),'m',sum(c,a=>a.elevationGain||0),sum(p,a=>a.elevationGain||0),1,wkS(c,a=>a.elevationGain||0),'#fb923c');
  $('o_health').innerHTML=dtile('Rusthartslag','restHR','bpm',-1,'#60a5fa')+dtile('HRV','hrv','ms',1,'#34d399')+dtile('Slaap','sleepSec','uur',1,'#a78bfa',1/3600,1)+dtile('Stress','stress','',-1,'#fb923c')+dtile('Body Battery (piek)','bbHigh','',1,'#34d399')+dtile('Stappen','steps','per dag',1,'#2dd4bf');
- const ws=weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()||'0000-01-01'));
- mk('o_week',{type:'bar',data:{labels:ws,datasets:GROUPS.map(g=>({label:g,backgroundColor:COL[g],data:ws.map(w=>sum(c.filter(a=>wk(dateOf(a))===w&&grp(a)===g),hrs))}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:12}},y:{stacked:true}}}});
+ const ws=bucketsIn();
+ mk('o_week',{type:'bar',data:{labels:ws,datasets:GROUPS.map(g=>({label:g,backgroundColor:COL[g],data:ws.map(w=>sum(c.filter(a=>bk(dateOf(a))===w&&grp(a)===g),hrs))}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:12}},y:{stacked:true}}}});
  $('o_recent').innerHTML=rows(ACTS.slice(-8).reverse())}
 const hd='<tr><th>Datum</th><th>Sport</th><th>Naam</th><th>Afstand</th><th>Tijd</th><th>Tempo</th><th>HR</th></tr>';
 const rows=L=>hd+L.map(a=>`<tr${DET[a.id]?` class="clk" data-id="${a.id}"`:''}><td>${dateOf(a)}</td><td style="color:${COL[grp(a)]}">${grp(a)}</td><td>${a.name||''}</td><td>${km(a)?fmt(km(a),1)+' km':'-'}</td><td>${hm(hrs(a))}</td><td>${isRun(a)?mmss(pace(a)):'-'}</td><td>${a.averageHR?Math.round(a.averageHR):'-'}</td></tr>`).join('');
@@ -138,11 +144,13 @@ function hardlopen(){const all=ACTS.filter(a=>isRun(a)&&km(a)>1.6&&speed(a)>0),c
  if(!all.length){$('p-hardlopen').innerHTML='<div class="empty">Nog geen runs gevonden.</div>';return}
  const ap=l=>l.length?sum(l,km)*1000/sum(l,a=>a.distance/speed(a))/60*1:null,pc=l=>{const d=sum(l,a=>a.distance),t=sum(l,a=>a.distance/speed(a));return d>0?t/d*1000/60:null};
  const hr=l=>avg(l.filter(a=>a.averageHR).map(a=>a.averageHR));
- $('r_tiles').innerHTML=tile('Runs',fmt(c.length),'',c.length,p.length,1)+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),1)+tile('Gem. tempo',mmss(pc(c)),'/km',pc(c),pc(p),-1)+tile('Gem. hartslag',hr(c)?fmt(hr(c)):'-','bpm',hr(c),hr(p),0)+tile('Langste run',c.length?fmt(km(best(c,km)),1):'-','km');
- const ws=weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()||'0000-01-01'));const wr=w=>c.filter(a=>wk(dateOf(a))===w);
+ const vl=dv('vo2'),vp=dv('vo2',1,inP);
+ $('r_tiles').innerHTML=tile('Runs',fmt(c.length),'',c.length,p.length,1)+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),1)+tile('Gem. tempo',mmss(pc(c)),'/km',pc(c),pc(p),-1)+tile('Gem. hartslag',hr(c)?fmt(hr(c)):'-','bpm',hr(c),hr(p),0)+(vl.length?tile('VO2max',fmt(vl[vl.length-1].v,0),'',vl[vl.length-1].v,vp.length?vp[vp.length-1].v:null,1):'')+tile('Langste run',c.length?fmt(km(best(c,km)),1):'-','km');
+ const ws=bucketsIn();const wr=w=>c.filter(a=>bk(dateOf(a))===w);
  mk('r_km',{type:'bar',data:{labels:ws,datasets:[{data:ws.map(w=>sum(wr(w),km)),backgroundColor:'#2dd4bf'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}}}}});
  mk('r_pace',{type:'line',data:{labels:ws,datasets:[{data:ws.map(w=>wr(w).length?pc(wr(w)):null),borderColor:'#60a5fa',borderWidth:1.8,pointRadius:2,spanGaps:true,tension:.25}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}},y:{reverse:true,ticks:{callback:v=>mmss(v)}}}}});
  mk('r_sc',{type:'scatter',data:{datasets:[{data:c.map(a=>({x:new Date(dateOf(a)).getTime(),y:pace(a),km:km(a),hr:a.averageHR})).filter(p=>p.y>2.5&&p.y<10),backgroundColor:'rgba(45,212,191,.6)',pointRadius:3.5}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:q=>`${new Date(q.raw.x).toLocaleDateString('nl-NL')} · ${fmt(q.raw.km,1)} km · ${mmss(q.raw.y)} /km · HR ${q.raw.hr?Math.round(q.raw.hr):'-'}`}}},scales:{x:{type:'linear',ticks:{callback:v=>new Date(v).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'2-digit'}),maxTicksLimit:7}},y:{reverse:true,ticks:{callback:v=>mmss(v)}}}}});
+ const vo=series('vo2');$('vocard').style.display=vo?'':'none';if(vo)mk('r_vo',{type:'line',data:{labels:vo.labels,datasets:[{data:vo.data,borderColor:'#a78bfa',backgroundColor:'#a78bfa22',fill:true,borderWidth:1.8,pointRadius:0,tension:.25}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}},y:{ticks:{precision:0}}}}});
  let h='';[[5,'Snelste run ≥ 5 km'],[10,'Snelste run ≥ 10 km'],[21,'Snelste run ≥ 21 km']].forEach(([d,l])=>{const b=best(all.filter(a=>km(a)>=d),pace,-1);if(b)h+=rrow(l,`${mmss(pace(b))} /km · ${fmt(km(b),1)} km`,b)});
  const lr=best(all,km),mc=best(all,a=>a.elevationGain||0);h+=rrow('Langste run',fmt(km(lr),1)+' km',lr)+(mc?rrow('Meeste hoogtemeters',fmt(mc.elevationGain||0)+' m',mc):'');$('rec_run').innerHTML=h;
  const rides=ACTS.filter(a=>grp(a)==='Fietsen'),lrd=best(rides,km),lw=best(ACTS.filter(a=>grp(a)==='Wandelen'),km),lt=best(ACTS,hrs);
@@ -168,8 +176,8 @@ function kracht(){const all=ACTS.filter(a=>grp(a)==='Kracht'),c=all.filter(a=>in
  if(!all.length){$('p-kracht').innerHTML='<div class="empty">Geen krachttrainingen gevonden.</div>';return}
  const hr=l=>avg(l.filter(a=>a.averageHR).map(a=>a.averageHR));
  $('k_tiles').innerHTML=tile('Sessies',fmt(c.length),'',c.length,p.length,1)+tile('Tijd',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),1)+tile('Gem. duur',c.length?fmt(sum(c,hrs)*60/c.length):'-','min')+tile('Gem. hartslag',hr(c)?fmt(hr(c)):'-','bpm',hr(c),hr(p),0);
- const ws=weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()||'0000-01-01'));
- mk('k_wk',{type:'bar',data:{labels:ws,datasets:[{data:ws.map(w=>c.filter(a=>wk(dateOf(a))===w).length),backgroundColor:'#fb923c'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}},y:{ticks:{precision:0}}}}});
+ const ws=bucketsIn();
+ mk('k_wk',{type:'bar',data:{labels:ws,datasets:[{data:ws.map(w=>c.filter(a=>bk(dateOf(a))===w).length),backgroundColor:'#fb923c'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}},y:{ticks:{precision:0}}}}});
  const ms=[...new Set(c.map(a=>dateOf(a).slice(0,7)))].sort();
  mk('k_dur',{type:'line',data:{labels:ms,datasets:[{data:ms.map(m=>{const l=c.filter(a=>dateOf(a).startsWith(m));return sum(l,hrs)*60/l.length}),borderColor:'#fb923c',borderWidth:1.8,pointRadius:2,tension:.25}]},options:{plugins:{legend:{display:false}}}});
  $('k_list').innerHTML=rows(all.slice(-15).reverse())}
@@ -180,7 +188,7 @@ function herstel(){$('h_charts').innerHTML='';let n=0;H.forEach(([k,t,c,s])=>{co
  const sd=days.filter(d=>inR(d)&&DAILY[d].deep!=null);
  if(sd.length){n++;let lb,vals;const K=['deep','rem','light','awake'];
   if(R&&R<=120){lb=sd.map(d=>d.slice(5));vals=K.map(k=>sd.map(d=>(DAILY[d][k]||0)/3600))}
-  else{const w={};sd.forEach(d=>(w[wk(d)]??=[]).push(d));const ks=Object.keys(w).sort();lb=ks;vals=K.map(k=>ks.map(x=>avg(w[x].map(d=>(DAILY[d][k]||0)/3600))))}
+  else{const w={};sd.forEach(d=>(w[bk(d)]??=[]).push(d));const ks=Object.keys(w).sort();lb=ks;vals=K.map(k=>ks.map(x=>avg(w[x].map(d=>(DAILY[d][k]||0)/3600))))}
   $('h_charts').insertAdjacentHTML('afterbegin','<div class="card" style="grid-column:1/-1"><div class="lab">Slaapfases (uur)</div><div class="tall"><canvas id="h_stages"></canvas></div></div>');
   mk('h_stages',{type:'bar',data:{labels:lb,datasets:K.map((k,i)=>({label:['Diep','REM','Licht','Wakker'][i],backgroundColor:['#6d28d9','#a78bfa','#c4b5fd','#475569'][i],data:vals[i]}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:10}},y:{stacked:true}}}})}
  $('h_none').textContent=n?'':'Geen herstelgegevens gevonden in deze periode.'}
@@ -199,8 +207,8 @@ const ZN=['Z1 herstel','Z2 aeroob','Z3 tempo','Z4 drempel','Z5 maximaal'],ZC=['#
 const zoneOf=b=>{const p=b/HRMAX;return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4};
 function zmin(d){const z=[0,0,0,0,0];const h=d&&d.h;if(h)for(const k in h)z[zoneOf(+k+2.5)]+=h[k]/60;return z}
 function zones(c){const cc=c.filter(a=>DET[a.id]&&DET[a.id].h);if(!cc.length){$('zcard').style.display='none';return}$('zcard').style.display='';
- const ws=weeksIn(rangeFrom()).filter(w=>w>=wk(rangeFrom()||'0000-01-01'));
- const per=ws.map(w=>{const z=[0,0,0,0,0];cc.filter(a=>wk(dateOf(a))===w).forEach(a=>zmin(DET[a.id]).forEach((m,i)=>z[i]+=m));return z});
+ const ws=bucketsIn();
+ const per=ws.map(w=>{const z=[0,0,0,0,0];cc.filter(a=>bk(dateOf(a))===w).forEach(a=>zmin(DET[a.id]).forEach((m,i)=>z[i]+=m));return z});
  const tot=[0,1,2,3,4].map(i=>per.reduce((s,z)=>s+z[i],0)),all=tot.reduce((a,b)=>a+b,0);
  $('znote').textContent=`Zones op basis van je hoogste gemeten hartslag (${HRMAX} bpm). ${all?fmt((tot[0]+tot[1])/all*100)+'% van je looptijd zat in Z1-Z2 (richtlijn: circa 80%).':''}`;
  mk('r_z',{type:'bar',data:{labels:ws,datasets:ZN.map((n,i)=>({label:n,backgroundColor:ZC[i],data:per.map(z=>z[i])}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:10}},y:{stacked:true}}}})}
