@@ -122,9 +122,29 @@ for name, ranges in raw["ranges"].items():
                 if vals: setd(d, "bbHigh", max(vals))
 daily = dict(sorted(daily.items()))
 
+det = {}
+if Path("data/details.enc").exists():
+    try:
+        det = json.loads(decrypt(json.loads(Path("data/details.enc").read_text()), PW))
+    except Exception as e:
+        print("details lezen mislukt:", type(e).__name__)
+DET = {}
+for k, v in (det.get("acts") or {}).items():
+    if not isinstance(v, dict): continue
+    r = v.get("route") or []
+    step = len(r) // 80 + 1
+    DET[str(k)] = {"sp": [[s.get("s"), s.get("hr"), s.get("up")] for s in (v.get("splits") or [])], "h": v.get("hist") or {}, "r": [[round(p[0], 4), round(p[1], 4)] for p in r[::step]]}
+print("details:", len(DET), "runs,", sum(1 for d in DET.values() if d["r"]), "met route")
+_seen = set()
+for _k, _v in (det.get("extra") or {}).items():
+    _n = _k.split("|")[0]
+    if _n in _seen or not _v: continue
+    _seen.add(_n)
+    print("EXTRA", _n, json.dumps(_shape(_v))[:600])
+
 tpl = Path("template.html").read_text()
 refresh = f"https://github.com/{REPO}/actions/workflows/update.yml" if REPO else "#"
-inner = tpl.replace("__ACTS__", json.dumps(acts)).replace("__DAILY__", json.dumps(daily)).replace("__REFRESH__", refresh).replace("__BUILT__", str(int(datetime.now(timezone.utc).timestamp() * 1000)))
+inner = tpl.replace("__ACTS__", json.dumps(acts)).replace("__DAILY__", json.dumps(daily)).replace("__REFRESH__", refresh).replace("__BUILT__", str(int(datetime.now(timezone.utc).timestamp() * 1000))).replace("__DET__", json.dumps(DET, separators=(",", ":")))
 
 blob = encrypt(inner.encode(), PW)
 gate = Path("gate.html").read_text().replace("__BLOB__", json.dumps(blob))
