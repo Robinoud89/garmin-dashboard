@@ -128,6 +128,12 @@ if Path("data/details.enc").exists():
         det = json.loads(decrypt(json.loads(Path("data/details.enc").read_text()), PW))
     except Exception as e:
         print("details lezen mislukt:", type(e).__name__)
+for _k, _v in (det.get("extra") or {}).items():
+    if _k.split("|")[0] != "vo2max" or not isinstance(_v, list): continue
+    for _it in _v:
+        _g = _it.get("generic") if isinstance(_it, dict) else None
+        if isinstance(_g, dict) and _g.get("vo2MaxValue"): setd(_g.get("calendarDate"), "vo2", _g["vo2MaxValue"])
+daily = dict(sorted(daily.items()))
 DET = {}
 for k, v in (det.get("acts") or {}).items():
     if not isinstance(v, dict): continue
