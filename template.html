@@ -23,7 +23,7 @@ h1{font-size:24px;margin:0;font-weight:650}.sub{color:var(--mute);font-size:12.5
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
 .lab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .big{font-size:34px;font-weight:600;margin-top:6px;letter-spacing:-.01em}.big small{font-size:12.5px;color:var(--mute);font-weight:400}
-.dl{font-size:12px;margin-top:2px;color:var(--mute)}.up{color:var(--rec)}.dn{color:var(--bad)}
+.dl{font-size:12px;margin-top:2px;color:var(--mute)}.ii{cursor:pointer;margin-left:6px;color:var(--acc);font-size:12px;letter-spacing:0;text-transform:none;user-select:none}.inote{font-size:12.5px;line-height:1.5;color:var(--mute);background:var(--card2);border-radius:10px;padding:10px 12px;margin:8px 0 4px;text-transform:none;letter-spacing:0;font-weight:400}.up{color:var(--rec)}.dn{color:var(--bad)}
 .g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.mt{color:var(--mute);opacity:.8}
 .stat{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}.stat div.r{display:flex;gap:10px;align-items:center;font-size:14px}.dot{width:9px;height:9px;border-radius:50%;flex:none}
 .eq>div{display:flex}.eq>div>.card{flex:1}.two .stat{margin-bottom:0}
@@ -55,7 +55,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
 <div id="warn"></div>
 <div class="head"><div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
 <div class="tools"><div id="pbox"><div class="pills" id="pills"></div><select id="sy"></select><select id="sm"></select></div><a class="btn" href="__REFRESH__" target="_blank" rel="noopener">↻ Vernieuwen</a></div></div>
-<section class="page" id="p-overzicht"><h2 class="first">Vandaag</h2><div class="grid g4" id="vd1"></div><div class="grid g3" id="vd2"></div>
+<section class="page" id="p-overzicht"><h2 class="first">Vandaag</h2><div class="grid g4" id="vd1"></div><div class="grid g3" id="vd2"></div><h2>Let op</h2><div id="o_flags"></div>
  <h2>Dit jaar tegenover vorig jaar</h2><div class="card"><div class="sc"><table id="yt"></table></div></div>
  <h2 id="volh">Trainingsvolume</h2><div class="grid g4" id="o_tiles"></div>
  <div class="card"><div class="lab">Uren per <span class="gu">week</span>, per sport</div><div class="tall"><canvas id="o_week"></canvas></div></div>
@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
  <h2>Recente runs (klik voor route en splits)</h2><div class="card"><table class="tl" id="r_list"></table><button class="more" id="r_more">Toon meer</button></div></section>
 <section class="page" id="p-training"><div class="grid" id="t_tiles"></div>
  <div class="card"><div class="lab">Uren per maand, per sport</div><div class="tall"><canvas id="t_month"></canvas></div></div>
- <div class="two" style="margin-top:12px"><div class="card"><div class="lab">Intensiteitsminuten</div><div class="chart"><canvas id="t_int"></canvas></div></div><div class="card"><div class="lab">Aantal per sport</div><div class="chart"><canvas id="t_sports"></canvas></div></div></div>
+ <div class="two" style="margin-top:12px"><div class="card"><div class="lab">Intensiteitsminuten</div><div class="chart"><canvas id="t_int"></canvas></div></div><div class="card" style="grid-column:1/-1"><div class="lab">Intensiteitsverdeling per <span class="gu">week</span> (minuten per hartslagzone)</div><div class="chart"><canvas id="t_z"></canvas></div><div class="sub" id="t_znote"></div></div><div class="card"><div class="lab">Aantal per sport</div><div class="chart"><canvas id="t_sports"></canvas></div></div></div>
  <h2>Jaren vergelijken</h2><div class="card"><div class="ctl"><select id="cs"></select><select id="cm"><option value="h">Uren</option><option value="k">Kilometers</option></select></div><div class="lab">Cumulatief per jaar</div><div class="tall"><canvas id="cum"></canvas></div></div>
  <h2>Per jaar</h2><div class="card"><table id="years"></table></div></section>
 <section class="page" id="p-kracht"><div class="grid g4" id="k_tiles"></div>
@@ -179,11 +179,22 @@ const dh=q=>fmt(q>1000?q/3600:q/60,1)+' uur',tm=q=>{q=((q%1440)+1440)%1440;retur
  const stp=days.filter(d=>d>=ago(7)&&DAILY[d].steps>0).map(d=>DAILY[d].steps);if(stp.length>=3)g.push(['Stappen, gemiddeld per dag',avg(stp),10000,'','#60a5fa','richtlijn 10.000']);
  const bb=days.filter(d=>d>=ago(7)&&DAILY[d].bbHigh!=null).map(d=>DAILY[d].bbHigh);if(bb.length>=3)g.push(['Body Battery, gemiddelde piek',avg(bb),100,'','#34d399','maximaal 100']);
  if($('g_goals'))$('g_goals').innerHTML=g.length?`<div class="card"><div class="lab">Doelen · laatste 7 dagen</div>${g.map(a=>{const p=Math.min(100,a[1]/a[2]*100);return `<div class="gl"><div class="gh"><b>${a[0]}</b><span>${fmt(a[1],a[3]==='uur'?1:0)}${a[3]?' '+a[3]:''} · ${a[5]}</span></div><div class="gb"><i style="width:${p}%;background:${a[4]}"></i></div></div>`}).join('')}</div>`:''}
+const ZT=(c)=>{const z=[0,0,0,0,0];c.forEach(a=>{const d=DET[a.id];if(d&&d.h)zmin(d).forEach((m,i)=>z[i]+=m);else if(a.averageHR>40)z[zoneOf(a.averageHR)]+=hrs(a)*60});return z};
+function hbase(d,k){const v=days.filter(x=>x<d&&x>=addD(d,-28)&&DAILY[x][k]!=null).map(x=>DAILY[x][k]);if(v.length<10)return null;const m=avg(v),sdv=Math.sqrt(avg(v.map(x=>(x-m)**2)));return sdv>0?{m,s:sdv}:null}
+function h3(d,k){const v=[0,1,2].map(i=>DAILY[addD(d,-i)]).filter(x=>x&&x[k]!=null).map(x=>x[k]);return v.length>=2?avg(v):null}
+function dvg(d){const bh=hbase(d,'hrv'),br=hbase(d,'restHR'),a=h3(d,'hrv'),r=h3(d,'restHR');if(!bh||!br||a==null||r==null)return null;return a<bh.m-.75*bh.s&&r>br.m+.75*br.s}
 function flags(){const f=[];const last=(k,n,off=0)=>days.filter(d=>d>=ago(n+off)&&d<ago(off)&&DAILY[d][k]!=null).map(d=>DAILY[d][k]);
  const h7=last('hrv',7),h60=last('hrv',60);if(h7.length>=3&&h60.length>=20){const a=avg(h7),b=avg(h60);f.push(a<b*.9?['bad',`HRV ${fmt(a)} ms, onder je 60-daagse basislijn (${fmt(b)} ms)`]:['ok',`HRV ${fmt(a)} ms, rond je basislijn (${fmt(b)} ms)`])}
  const r7=last('restHR',7),r30=last('restHR',30);if(r7.length>=3&&r30.length>=10){const a=avg(r7),b=avg(r30);f.push(a>b+3?['bad',`Rusthartslag ${fmt(a)}, hoger dan je 30-daags gemiddelde (${fmt(b)})`]:['ok',`Rusthartslag ${fmt(a)}, normaal (30 dagen: ${fmt(b)})`])}
  const s3=last('sleepSec',3).filter(x=>x>0);if(s3.length>=2){const a=avg(s3)/3600;f.push(a<6?['warn',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`]:['ok',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`])}
- const DC={ok:'#34d399',warn:'#fbbf24',bad:'#f87171'};const h=f.length?`<div class="card stat"><div class="lab">Status nu</div>${f.map(x=>`<div class="r"><span class="dot" style="background:${DC[x[0]]}"></span>${x[1]}</div>`).join('')}</div>`:'';$('g_flags').innerHTML=h}
+ const dl=days.filter(d=>DAILY[d].hrv!=null||DAILY[d].restHR!=null),l1=dl[dl.length-1],l2=dl[dl.length-2];
+ if(l1&&l2&&l1>=ago(3)&&dvg(l1)&&dvg(l2))f.push(['bad','HRV lager én rusthartslag hoger dan jouw normaal, twee dagen achter elkaar. Neem het rustig aan.']);
+ const b3=last('bbHigh',3);if(b3.length>=3&&Math.max(...b3)<60)f.push(['warn','Body Battery laadt slecht op: piek onder 60 de laatste 3 dagen']);
+ const ad=new Set(ACTS.map(dateOf));let run=0;for(let i=1;i<=10;i++){if(ad.has(ago(i)))run++;else break}if(run>=10)f.push(['warn','Geen rustdag in de laatste 10 dagen']);
+ const rc=ACTS.filter(a=>dateOf(a)>=ago(14));const zt=ZT(rc),zs=zt.reduce((a,b)=>a+b,0);if(zs>=180){const hard=(zt[2]+zt[3]+zt[4])/zs*100;if(hard>35)f.push(['warn',`Veel zware training: ${fmt(hard,0)}% in zone 3 tot 5 de laatste 14 dagen (richtlijn: circa 20%)`])}
+ const DC={ok:'#34d399',warn:'#fbbf24',bad:'#f87171'};const row=x=>`<div class="r"><span class="dot" style="background:${DC[x[0]]}"></span>${x[1]}</div>`;
+ $('g_flags').innerHTML=f.length?`<div class="card stat"><div class="lab">Status nu</div>${f.map(row).join('')}</div>`:'';
+ const w=f.filter(x=>x[0]!=='ok');$('o_flags').innerHTML=f.length?`<div class="card stat"><div class="lab">Waarschuwingen</div>${w.length?w.map(row).join(''):row(['ok','Geen waarschuwingen: je herstelwaarden en trainingsritme zien er normaal uit'])}</div>`:''}
 // pagina's
 function overzicht(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));vandaag();jaar();
  const wkS=(l,f)=>{const m={};l.forEach(a=>m[bk(dateOf(a))]=(m[bk(dateOf(a))]||0)+f(a));return bucketsIn().map(w=>m[w]||0)};
@@ -240,6 +251,9 @@ function training(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(
  const ms=[...new Set(c.map(a=>dateOf(a).slice(0,7)))].sort();
  mk('t_month',{type:'bar',data:{labels:ms,datasets:GROUPS.map(g=>({label:g,backgroundColor:COL[g],data:ms.map(m=>sum(c.filter(a=>dateOf(a).startsWith(m)&&grp(a)===g),hrs))}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:14}},y:{stacked:true}}}});
  const it=series('intensity');if(it)mk('t_int',{type:'bar',data:{labels:it.labels,datasets:[{data:it.data,backgroundColor:'#fbbf24'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}}}}});
+ {const ws=bucketsIn(),per=ws.map(w=>ZT(c.filter(a=>bk(dateOf(a))===w))),tot=[0,1,2,3,4].map(i=>per.reduce((q,z)=>q+z[i],0)),all=tot.reduce((x,y)=>x+y,0);
+  $('t_z').parentElement.parentElement.style.display=all?'':'none';
+  if(all){$('t_znote').textContent=`${fmt((tot[0]+tot[1])/all*100,0)}% van je trainingstijd zat in zone 1 en 2 (richtlijn: circa 80%). Bij hardlopen is de verdeling exact uit je hartslag per seconde, bij andere sporten uit de gemiddelde hartslag van de training.`;mk('t_z',{type:'bar',data:{labels:ws,datasets:ZN.map((n,i)=>({label:n,backgroundColor:ZC[i],data:per.map(z=>z[i])}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:10}},y:{stacked:true}}}})}}
  const gc=GROUPS.map(g=>[g,c.filter(a=>grp(a)===g).length]).filter(t=>t[1]);
  mk('t_sports',{type:'bar',data:{labels:gc.map(t=>t[0]),datasets:[{data:gc.map(t=>t[1]),backgroundColor:gc.map(t=>COL[t[0]])}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}});
  const cs=$('cs'),cm=$('cm');if(!cs.options.length)cs.innerHTML='<option value="">Alle sporten</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');
@@ -282,7 +296,19 @@ function dcharts(L,box,pre,stg){$(box).innerHTML='';let n=0;L.forEach(([k,t,c,s]
  return n}
 function gezondheid(){
  $('g_tiles').innerHTML=dtile('Slaapscore','sleepScore','',1,'#a78bfa')+dtile('Slaapduur','sleepSec','uur',1,'#a78bfa',1/3600,1)+dtile('Hartslag in slaap','sleepHR','bpm',-1,'#f87171')+dtile('HRV','hrv','ms',1,'#34d399')+dtile('Body Battery opgeladen','bbCh','',1,'#34d399')+dtile('Rusthartslag','restHR','bpm',-1,'#60a5fa');
- const n=dcharts(GM,'g_main','g_',true)+dcharts(GX,'g_more','gm_',false);$('g_none').textContent=n?'':'Geen gezondheidsgegevens gevonden in deze periode.'}
+ const n=dcharts(GM,'g_main','g_',true)+dcharts(GX,'g_more','gm_',false);const hn=herstelkaart();$('g_none').textContent=(n||hn)?'':'Geen gezondheidsgegevens gevonden in deze periode.'}
+function herstelkaart(){let win=days.filter(inR);if(win.length>200)win=win.slice(-200);if(win.filter(d=>DAILY[d].hrv!=null).length<14)return 0;
+ const B=win.map(d=>hbase(d,'hrv')),hv=win.map(d=>DAILY[d].hrv??null),rh=win.map(d=>DAILY[d].restHR??null),dd=win.map(d=>dvg(d)&&dvg(addD(d,-1)));
+ const cnt=dd.filter(Boolean).length;
+ $('g_main').insertAdjacentHTML('afterbegin',`<div class="card" style="grid-column:1/-1"><div class="lab">Herstel: HRV en rusthartslag</div><div class="tall"><canvas id="g_rec"></canvas></div><div class="sub" id="g_recn"></div></div>`);
+ $('g_recn').textContent=`De grijze band is jouw normale HRV (gemiddelde van de 28 dagen ervoor, plus en min één standaarddeviatie). De rusthartslag staat omgekeerd: omhoog is beter. Een rode driehoek betekent twee dagen achter elkaar een lagere HRV én hogere rusthartslag dan normaal. ${win.length>=200?'Laatste 200 dagen.':''} ${cnt?cnt+' dagen met dit signaal in deze periode.':'Geen dagen met dit signaal in deze periode.'}`;
+ mk('g_rec',{type:'line',data:{labels:win.map(d=>d.slice(5)),datasets:[
+  {label:'Normaal (onder)',data:B.map(b=>b?b.m-b.s:null),borderWidth:0,pointRadius:0,backgroundColor:'#8996a622',fill:false,yAxisID:'y'},
+  {label:'Normaal HRV',data:B.map(b=>b?b.m+b.s:null),borderWidth:0,pointRadius:0,backgroundColor:'#8996a633',fill:'-1',yAxisID:'y'},
+  {label:'HRV (ms)',data:hv,borderColor:'#34d399',borderWidth:1.6,pointRadius:0,tension:.25,spanGaps:true,yAxisID:'y'},
+  {label:'Rusthartslag (bpm, omgekeerd)',data:rh,borderColor:'#60a5fa',borderWidth:1.4,pointRadius:0,tension:.25,spanGaps:true,yAxisID:'y2'},
+  {label:'Signaal',data:dd.map((x,i)=>x?hv[i]:null),borderWidth:0,showLine:false,pointStyle:'triangle',pointRadius:6,pointBackgroundColor:'#f87171',yAxisID:'y'}]},
+  options:{interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{filter:i=>!/onder/.test(i.text)}}},scales:{x:{ticks:{maxTicksLimit:10}},y:{position:'left'},y2:{position:'right',reverse:true,grid:{drawOnChartArea:false}}}}});return 1}
 let shown=100;
 function activiteiten(){const fs=$('fs'),fy=$('fy'),q=$('q'),more=$('more');
  if(!fs.options.length){fs.innerHTML='<option value="">Alle sporten</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');fy.innerHTML='<option value="">Alle jaren</option>'+Object.keys(yrs).sort().reverse().map(y=>`<option>${y}</option>`).join('')}
@@ -323,9 +349,24 @@ const closeRun=()=>{$('mo').hidden=true;document.body.style.overflow=''};
 document.addEventListener('click',e=>{const tr=e.target.closest('tr.clk');if(tr){showRun(tr.dataset.id);return}if(e.target.id==='mx'||e.target===$('mo'))closeRun()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRun()});
 const TITLES={overzicht:'Overzicht',hardlopen:'Hardlopen',training:'Training',kracht:'Kracht',voetbal:'Voetbal',gezondheid:'Gezondheid',activiteiten:'Activiteiten'},FN={overzicht,hardlopen,training,kracht,voetbal,gezondheid,activiteiten};
+const INFO=[[/herstel/,'Samen laten HRV en rusthartslag zien hoe goed je herstelt. Het is een goed teken als beide in je eigen normale bereik blijven.'],
+[/slaapscore/,'Garmin geeft je nacht een score van 0 tot 100 op basis van duur, slaapfases, onrust en stress. Vanaf ongeveer 80 is goed, onder 60 is zwak.'],
+[/slaapfases/,'Diep (lichamelijk herstel), REM (geheugen en leren), licht en wakker. Volwassenen halen vaak ongeveer 15 tot 20% diep en 20 tot 25% REM.'],
+[/slaapduur|slaap · nacht/,'Hoe lang je sliep. De meeste volwassenen hebben 7 tot 9 uur nodig. Garmin geeft in de slaapcoach een persoonlijke slaapbehoefte.'],
+[/hrv/,'HRV is de variatie in tijd tussen je hartslagen, gemeten in de nacht. Hoger is meestal beter hersteld. Vergelijk altijd met je eigen basislijn, niet met andere mensen. Een aanhoudende daling kan wijzen op vermoeidheid, stress of ziekte.'],
+[/rusthartslag/,'Je laagste hartslag van de dag. Als hij meerdere dagen 3 slagen of meer boven je normale waarde zit, kan dat wijzen op vermoeidheid, ziekte, slecht slapen of alcohol.'],
+[/body battery/,'Een energiemeter van Garmin van 0 tot 100. Slaap laadt hem op, activiteit en stress verbruiken hem. Een lage piek na een nacht betekent slecht herstel.'],
+[/stress/,'Garmin leidt stress af uit je hartslagvariatie, van 0 tot 100. Onder 25 is rust, boven 50 is verhoogd. Het zegt niets over de oorzaak, ook training telt mee.'],
+[/ademhaling/,'Ademhalingen per minuut. In rust zijn 12 tot 18 normaal. Een duidelijke stijging kan wijzen op ziekte of vermoeidheid.'],
+[/intensiteitsminuten/,'Minuten matig actief tellen één keer, zware minuten dubbel. De richtlijn van de WHO is minimaal 150 per week.'],
+[/intensiteitsverdeling|hartslagzones/,'Hoeveel tijd je in welke hartslagzone zat. Veel duurtraining wordt gedaan met circa 80% licht (zone 1 en 2) en 20% zwaar. Teveel in zone 3 geeft vermoeidheid zonder veel extra winst.'],
+[/stappen/,'Stappen per dag volgens je horloge. 7.000 tot 10.000 is een veelgebruikte richtlijn.'],
+[/hartslag tijdens slaap|hartslag in slaap/,'De gemiddelde hartslag in je slaap. Een lagere waarde wijst meestal op goed herstel.'],
+[/keer wakker/,'Hoe vaak je volgens Garmin wakker werd. Af en toe wakker worden is normaal.']];
+function addInfo(){document.querySelectorAll('.page.on .lab').forEach(l=>{if(l.querySelector('.ii'))return;const t=l.textContent.toLowerCase();const m=INFO.find(x=>x[0].test(t));if(!m)return;const i=document.createElement('span');i.className='ii';i.textContent='ⓘ';i.title='Uitleg';i.onclick=e=>{e.stopPropagation();const n=l.nextElementSibling;if(n&&n.classList.contains('inote'))n.remove();else{const d=document.createElement('div');d.className='inote';d.textContent=m[1];l.after(d)}};l.appendChild(i)})}
 function render(){charts.forEach(c=>c.destroy());charts=[];document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+PAGE));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===PAGE));$('ttl').textContent=TITLES[PAGE];
- $('pbox').style.display=PAGE==='activiteiten'?'none':'';setPer();pills();document.querySelectorAll('.gu').forEach(e=>e.textContent={d:'dag',w:'week',m:'maand'}[GR()]);$('volh').textContent='Trainingsvolume · '+perLabel();$('gth').textContent='Gemiddelden · '+perLabel();flags();cards();FN[PAGE]()}
+ $('pbox').style.display=PAGE==='activiteiten'?'none':'';setPer();pills();document.querySelectorAll('.gu').forEach(e=>e.textContent={d:'dag',w:'week',m:'maand'}[GR()]);$('volh').textContent='Trainingsvolume · '+perLabel();$('gth').textContent='Gemiddelden · '+perLabel();flags();cards();FN[PAGE]();addInfo()}
 const RG=[[7,'7 dagen'],[30,'30 dagen'],[90,'90 dagen'],[0,'Alles']];
 const y0=ACTS[0]?+dateOf(ACTS[0]).slice(0,4):thisY;
 $('sy').innerHTML='<option value="">Jaar</option>'+Array.from({length:thisY-y0+1},(_,i)=>`<option>${thisY-i}</option>`).join('');
