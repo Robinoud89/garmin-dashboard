@@ -102,11 +102,11 @@ def parse_fit(zbytes, sport_run=True):
     gps = [(semi(p[3]), semi(p[4])) for p in pts if p[3] is not None and p[4] is not None]
     step = max(1, len(gps) // 120)
     route = [[round(a, 5), round(b, 5)] for a, b in gps[::step]]
-    if not sport_run: route = []
+    if not sport_run: route = []; splits = []
     return {"splits": splits, "hist": hist, "route": route}
 
 todo = [(str(v.get("startTimeLocal") or ""), k) for k, v in raw["activities"].items()
-        if any(x in str((v.get("activityType") or {}).get("typeKey", "")) for x in ("running", "soccer", "football")) and k not in det["acts"]
+        if k not in det["acts"]
         and det["fail"].get("act" + k, 0) < 3]
 todo.sort(reverse=True)  # nieuwste eerst
 print("runs te doen:", len(todo), "al klaar:", len(det["acts"]))
