@@ -72,7 +72,7 @@ save()
 import fitdecode
 def semi(x): return x * (180 / 2**31)
 
-def parse_fit(zbytes):
+def parse_fit(zbytes, sport_run=True):
     z = zipfile.ZipFile(io.BytesIO(zbytes))
     name = next(n for n in z.namelist() if n.lower().endswith(".fit"))
     pts = []
@@ -81,7 +81,8 @@ def parse_fit(zbytes):
             if isinstance(fr_, fitdecode.FitDataMessage) and fr_.name == "record":
                 g = lambda k: fr_.get_value(k) if fr_.has_field(k) else None
                 ts, d = g("timestamp"), g("distance")
-                if ts is None or d is None: continue
+                if ts is None: continue
+                if d is None: d = pts[-1][1] if pts else 0.0
                 pts.append((ts.timestamp(), float(d), g("heart_rate"), g("position_lat"), g("position_long"), g("enhanced_altitude") or g("altitude")))
     if len(pts) < 5: raise ValueError("te weinig punten")
     t0 = pts[0][0]
@@ -101,10 +102,11 @@ def parse_fit(zbytes):
     gps = [(semi(p[3]), semi(p[4])) for p in pts if p[3] is not None and p[4] is not None]
     step = max(1, len(gps) // 120)
     route = [[round(a, 5), round(b, 5)] for a, b in gps[::step]]
+    if not sport_run: route = []
     return {"splits": splits, "hist": hist, "route": route}
 
 todo = [(str(v.get("startTimeLocal") or ""), k) for k, v in raw["activities"].items()
-        if "running" in str((v.get("activityType") or {}).get("typeKey", "")) and k not in det["acts"]
+        if any(x in str((v.get("activityType") or {}).get("typeKey", "")) for x in ("running", "soccer", "football")) and k not in det["acts"]
         and det["fail"].get("act" + k, 0) < 3]
 todo.sort(reverse=True)  # nieuwste eerst
 print("runs te doen:", len(todo), "al klaar:", len(det["acts"]))
@@ -114,7 +116,7 @@ for _, k in todo:
     z, err = retry(client.download_activity, k, n=2)
     try:
         if z is None: raise RuntimeError("download")
-        det["acts"][k] = parse_fit(z); done += 1
+        det["acts"][k] = parse_fit(z, "running" in str(((raw["activities"].get(k) or {}).get("activityType") or {}).get("typeKey", ""))); done += 1
     except Exception as ex:
         det["fail"]["act" + k] = det["fail"].get("act" + k, 0) + 1; fails += 1
         if fails <= 5: print("activiteit mislukt:", type(ex).__name__, str(ex)[:60])
