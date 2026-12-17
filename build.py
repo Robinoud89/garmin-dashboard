@@ -91,6 +91,7 @@ def at(lv, p):
     return v if v is not None and v >= 0 else None
 def setd(d, field, v):
     if d and v is not None: daily.setdefault(str(d)[:10], {})[field] = v
+_GOAL_PROBE = [max((str(pick(it, 'calendarDate', 'date', 'day')) for r in (raw['ranges'].get('summaries') or {}).values() for it in iter_items(r) if isinstance(it, dict) and pick(it, 'calendarDate', 'date', 'day')), default=None)]
 for name, ranges in raw["ranges"].items():
     for r in ranges.values():
         for it in iter_items(r):
@@ -106,6 +107,12 @@ for name, ranges in raw["ranges"].items():
                 setd(d, "floors", at(lv, ".movement.floorsAscended.value"))
                 hy = at(lv, ".hydration.consumedInMl")
                 if hy: setd(d, "hydr", hy)
+                for _p, _v in lv.items():
+                    _l = _p.lower()
+                    if "goal" in _l and isinstance(_v, (int, float)) and _v > 0:
+                        if "step" in _l: setd(d, "sg", _v)
+                        elif "intens" in _l and ("week" in _l or "goal" in _l): setd(d, "ig", _v)
+                        if d == _GOAL_PROBE[0]: print("GOAL-SLEUTEL:", _p)
                 mi = lv.get(".intensityMinutes.moderate", 0) or 0
                 vi = lv.get(".intensityMinutes.vigorous", 0) or 0
                 if mi or vi: setd(d, "intensity", mi + 2 * vi)
