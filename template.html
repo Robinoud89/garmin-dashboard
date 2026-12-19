@@ -405,7 +405,7 @@ function activiteiten(){const fs=$('fs'),fy=$('fy'),q=$('q'),more=$('more');
   for(let i=0;i<n;i++){const s=dstr(new Date(+y,0,1+i)),v=perDay[s]||0,l=v===0?'':v<.5?'l1':v<1?'l2':v<2?'l3':'l4';c+=`<i class="${l}" title="${s}: ${v?hm(v)+' uur':'rust'}"></i>`}
   hh+=`<div class="hy"><b>${y}</b><div class="hg">${c}</div></div>`});$('heat').innerHTML=hh}
 const HRMAX=(()=>{const lim=ago(730);let v=ACTS.filter(a=>isRun(a)&&a.maxHR>100&&a.maxHR<230&&dateOf(a)>=lim).map(a=>a.maxHR).sort((x,y)=>x-y);if(v.length<5)v=ACTS.filter(a=>a.maxHR>100&&a.maxHR<230).map(a=>a.maxHR).sort((x,y)=>x-y);return v.length?Math.round(v[Math.floor(v.length*.98)]):190})();
-const ZN=['Z1 herstel','Z2 aeroob','Z3 tempo','Z4 drempel','Z5 maximaal'],ZC=['#4B4E52','#1c6f89','#2AA8D0','#8AD6EC','#E8F7FC'];
+const ZN=['Z1 herstel','Z2 aeroob','Z3 tempo','Z4 drempel','Z5 maximaal'],ZC=['#9AA3AD','#4FA3E0','#5CBF60','#F5A623','#E5484D'];
 const zoneOf=b=>{if(HRZ)return b>=HRZ[4]?4:b>=HRZ[3]?3:b>=HRZ[2]?2:b>=HRZ[1]?1:0;const p=b/HRMAX;return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4};
 function zmin(d){const z=[0,0,0,0,0];const h=d&&d.h;if(h)for(const k in h)z[zoneOf(+k+2.5)]+=h[k]/60;return z}
 function zones(c){const cc=c.filter(a=>DET[a.id]&&DET[a.id].h);if(!cc.length){$('zcard').style.display='none';return}$('zcard').style.display='';
