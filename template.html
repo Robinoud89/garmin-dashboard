@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="nl"><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Garmin dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <style>
-:root{--bg:#0f141b;--side:#121821;--card:#171e29;--card2:#1e2734;--line:#26303e;--ink:#e9eef4;--mute:#8996a6;--acc:#5fd0c4;--sleep:#a78bfa;--hr:#60a5fa;--stress:#fb923c;--rec:#34d399;--bad:#f87171;--warn:#fbbf24}
+:root{--bg:#121314;--side:#121314;--card:#1D1E20;--card2:#26282b;--line:#34363A;--ink:#F2F0EC;--mute:#A3A19C;--acc:#3DBE5A;--sleep:#a78bfa;--hr:#60a5fa;--stress:#fb923c;--rec:#34d399;--bad:#f87171;--warn:#fbbf24}
 *{box-sizing:border-box}html{color-scheme:dark}
-body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#18273a 0,transparent 60%),var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Inter,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Manrope',-apple-system,"Segoe UI",sans-serif}
 nav{position:fixed;left:0;top:0;bottom:0;width:208px;background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;z-index:5}
 .logo{font-weight:700;font-size:15px;letter-spacing:.02em;margin:2px 8px 16px;display:flex;align-items:center;gap:8px}.logo i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
 nav a{color:var(--mute);text-decoration:none;padding:9px 12px;border-radius:9px;display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px}
@@ -47,15 +47,48 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;t
 .sc{overflow-x:auto;overflow-y:hidden}.clk{cursor:pointer}.clk:hover td{background:#17202c}.mo{position:fixed;inset:0;background:rgba(5,8,12,.82);z-index:20;overflow:auto;padding:20px}.mo[hidden]{display:none}.mb{max-width:980px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
 .empty{color:var(--mute);padding:20px 4px}.page{display:none}.page.on{display:block}
 @media(max-width:760px){.g3,.g4{grid-template-columns:repeat(2,1fr)}nav{top:auto;width:auto;right:0;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:6px;justify-content:space-around}.logo,nav .foot{display:none}nav a{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 8px}main{margin-left:0;padding:16px 14px 90px}.two{grid-template-columns:1fr}}
+
+/* ---- Night / Forest ---- */
+html,body{font-weight:400}
+nav{width:64px;padding:16px 0;align-items:center;gap:10px;background:var(--bg);border-right:1px solid var(--line)}
+.logo{width:40px;height:40px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:15px;margin:0 0 14px;gap:0}
+nav a{position:relative;width:44px;height:44px;padding:0;border-radius:999px;justify-content:center;color:var(--mute);transition:background .2s,color .2s}
+nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover{background:transparent;color:var(--ink)}nav a.on{background:var(--acc);color:#0b1a0f}
+nav a::after{content:attr(data-tip);position:absolute;left:54px;top:50%;transform:translateY(-50%);background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:500;padding:6px 10px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:30}
+nav a:hover::after{opacity:1}
+nav .foot{margin-top:auto;font-size:9px;text-align:center;padding:0 4px}
+main{margin-left:64px;padding:30px 34px 60px}
+h1{font-size:34px;font-weight:300;letter-spacing:-.03em}
+h2{font-weight:500;letter-spacing:.06em}
+.grid,.two{gap:14px}
+.card{border-radius:18px;padding:18px;position:relative;animation:up .55s cubic-bezier(.2,.7,.2,1) var(--d,0ms) backwards;transition:transform .18s ease-out,border-color .2s;will-change:transform}
+.card:hover{border-color:#44474c}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.05),transparent 70%)}
+.card:hover::after{opacity:1}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.lab{font-weight:500;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.big{font-weight:300;letter-spacing:-.04em;font-size:38px}
+.pills,select,input,.mb{border-radius:999px}.pills button{border-radius:999px;font-weight:500}.pills button.on{background:var(--acc);color:#0b1a0f}
+.btn{border-radius:999px;height:42px;display:inline-flex;align-items:center;padding:0 18px;color:#0b1a0f;font-weight:600}
+select,input{height:42px;padding:0 14px}
+.card[style*="border-top"]{border-top:1px solid var(--line)!important}
+.heat .hg i{background:#26282b}.l1{background:#1f4a2a!important}.l2{background:#2a7a3f!important}.l3{background:#3DBE5A!important}.l4{background:#8FDDA2!important}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #26282b;cursor:pointer;user-select:none}.chk:last-child{border-bottom:0}
+.chk .box{width:22px;height:22px;border-radius:7px;border:1.5px solid #55585d;display:grid;place-items:center;flex:none;transition:background .15s,border-color .15s}
+.chk .box svg{width:14px;height:14px;stroke:#0b1a0f;stroke-width:2.6;fill:none;opacity:0;stroke-linecap:round;stroke-linejoin:round}
+.chk.on .box{background:var(--acc);border-color:var(--acc)}.chk.on .box svg{opacity:1}
+.chk .t{flex:1;font-size:14px}.chk .t small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.chk .dots{display:flex;gap:5px}.chk .dots i{width:10px;height:10px;border-radius:50%;background:#2c2e31;display:block}.chk .dots i.on{background:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:760px){nav{width:auto;height:64px;padding:8px 10px}nav a::after{display:none}main{margin-left:0;padding:22px 16px 90px}h1{font-size:28px}}
 </style></head><body>
-<nav><div class="logo"><i></i>Garmin</div>
-<a data-p="overzicht">◎ <span>Overzicht</span></a><a data-p="hardlopen">➚ <span>Hardlopen</span></a><a data-p="training">▤ <span>Training</span></a><a data-p="kracht">◼ <span>Kracht</span></a><a data-p="voetbal">● <span>Voetbal</span></a><a data-p="gezondheid">♥ <span>Gezondheid</span></a><a data-p="activiteiten">☰ <span>Activiteiten</span></a>
-<div class="foot" id="foot"></div></nav>
+<nav><div class="logo">R</div><a data-p="overzicht" data-tip="Overzicht" aria-label="Overzicht"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></a><a data-p="hardlopen" data-tip="Hardlopen" aria-label="Hardlopen"><svg viewBox="0 0 24 24"><path d="M13 4a1.5 1.5 0 1 0 0 .01"/><path d="M8 21l3-6 3 2v4"/><path d="M11 15l-1-4 4-2 3 3h3"/><path d="M10 11L7 12"/></svg></a><a data-p="training" data-tip="Training" aria-label="Training"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></a><a data-p="kracht" data-tip="Kracht" aria-label="Kracht"><svg viewBox="0 0 24 24"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg></a><a data-p="voetbal" data-tip="Voetbal" aria-label="Voetbal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8l3 2-1 4h-4l-1-4z"/><path d="M12 3v5M5 9l4 1M19 9l-4 1M7 19l3-5M17 19l-3-5"/></svg></a><a data-p="gezondheid" data-tip="Gezondheid" aria-label="Gezondheid"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21l7.1-6.6 1.7-1.7a5 5 0 0 0 0-7.1z"/><path d="M5 12h3l2-3 3 6 2-3h4"/></svg></a><a data-p="activiteiten" data-tip="Activiteiten" aria-label="Activiteiten"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a><div class="foot" id="foot"></div></nav>
 <main>
 <div id="warn"></div>
 <div class="head"><div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
 <div class="tools"><div id="pbox"><div class="pills" id="pills"></div><select id="sy"></select><select id="sm"></select></div><a class="btn" href="__REFRESH__" target="_blank" rel="noopener">↻ Vernieuwen</a></div></div>
-<section class="page" id="p-overzicht"><h2 class="first">Vandaag</h2><div class="grid g4" id="vd1"></div><div class="grid g3" id="vd2"></div><h2>Let op</h2><div id="o_flags"></div>
+<section class="page" id="p-overzicht"><h2 class="first">Vandaag</h2><div class="grid g4" id="vd1"></div><div class="grid g3" id="vd2"></div><h2>Afvinklijst van vandaag</h2><div class="card" id="o_chk"></div><h2>Let op</h2><div id="o_flags"></div>
  <h2>Dit jaar tegenover vorig jaar</h2><div class="card"><div class="sc"><table id="yt"></table></div></div>
  <h2 id="volh">Trainingsvolume</h2><div class="grid g4" id="o_tiles"></div>
  <div class="card"><div class="lab">Uren per <span class="gu">week</span>, per sport</div><div class="tall"><canvas id="o_week"></canvas></div></div>
@@ -98,7 +131,7 @@ const cnt={};ACTS.forEach(a=>{if(!BASE[a.type])cnt[a.type]=(cnt[a.type]||0)+1});
 const own=new Set(Object.keys(cnt).filter(k=>cnt[k]>5));
 const grp=a=>BASE[a.type]||(own.has(a.type)?pretty(a.type):'Overig');
 const GROUPS=[...new Set(ACTS.map(grp))].sort((x,y)=>ACTS.filter(a=>grp(a)===y).length-ACTS.filter(a=>grp(a)===x).length);
-const PAL=['#2dd4bf','#fb923c','#60a5fa','#fbbf24','#f472b6','#a78bfa','#34d399','#f87171','#94a3b8','#c084fc','#84cc16','#38bdf8','#e879f9','#facc15'];
+const PAL=['#3DBE5A','#fb923c','#60a5fa','#fbbf24','#f472b6','#a78bfa','#34d399','#f87171','#94a3b8','#c084fc','#84cc16','#38bdf8','#e879f9','#facc15'];
 const COL={};GROUPS.forEach((g,i)=>COL[g]=g==='Overig'?'#475569':PAL[i%PAL.length]);COL['Voetbal']='#3b82f6';if(COL['Wandelen']==='#60a5fa')COL['Wandelen']='#84cc16';
 const dstr=d=>d.toLocaleDateString('sv-SE'),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dstr(d)};
 const todayS=dstr(new Date()),thisY=+todayS.slice(0,4);
@@ -122,8 +155,8 @@ const MN=['Januari','Februari','Maart','April','Mei','Juni','Juli','Augustus','S
 const perLabel=()=>SY?(SM?MN[+SM-1]+' ':'')+SY:R===7?'laatste 7 dagen':R===30?'laatste 30 dagen':R===90?'laatste 90 dagen':'alle jaren';
 const $=id=>document.getElementById(id);
 const inR=s=>(!PF||s>=PF)&&s<=PT,inP=s=>!!QF&&s>=QF&&s<=QT;
-Chart.defaults.color='#8996a6';Chart.defaults.borderColor='#26303e';Chart.defaults.font.family='-apple-system,Segoe UI,sans-serif';Chart.defaults.font.size=11;
-Chart.defaults.plugins.legend.labels.boxWidth=10;Chart.defaults.plugins.tooltip.backgroundColor='#0f141b';Chart.defaults.plugins.tooltip.borderColor='#26303e';Chart.defaults.plugins.tooltip.borderWidth=1;
+Chart.defaults.color='#A3A19C';Chart.defaults.borderColor='#2a2c2f';Chart.defaults.font.family="'Manrope',sans-serif";Chart.defaults.font.size=11;
+Chart.defaults.plugins.legend.labels.boxWidth=10;Chart.defaults.plugins.tooltip.backgroundColor='#0d0e0f';Chart.defaults.plugins.tooltip.borderColor='#26303e';Chart.defaults.plugins.tooltip.borderWidth=1;
 function mk(id,cfg){const el=$(id);if(!el)return;cfg.options=Object.assign({maintainAspectRatio:false,animation:false},cfg.options||{});
  const box=el.parentElement;let sc=box.parentElement;if(!sc.classList.contains('sc')){sc=document.createElement('div');sc.className='sc';box.parentNode.insertBefore(sc,box);sc.appendChild(box)}
  const n=(cfg.data.labels||[]).length,wide=GR()==='m'&&n>36&&cfg.type!=='scatter'&&cfg.options.indexAxis!=='y';box.style.width=wide?n*16+'px':'';box.style.minWidth=wide?'100%':'';
@@ -136,7 +169,7 @@ function spark(vals,color){const v=vals.filter(x=>x!=null);if(v.length<3)return'
  const pts=v.map((x,i)=>`${(i/(n-1)*w).toFixed(1)},${(h-3-(mx===mn?.5:(x-mn)/(mx-mn))*(h-6)).toFixed(1)}`).join(' ');
  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="1.6" points="${pts}"/></svg>`}
 function tile(lab,val,unit,cur,prev,good,sp,color){let d='';if(cur!=null&&prev!=null&&prev!==0){const p=(cur-prev)/Math.abs(prev)*100,c=good===0||Math.abs(p)<.5?'':((p>0)===(good>0)?'up':'dn');d=`<div class="dl ${c}">${p>=0?'▲':'▼'} ${fmt(Math.abs(p),0)}% <span class="mt">vs vorige periode</span></div>`}
- return `<div class="card" style="border-top:2px solid ${(color||'#2dd4bf')}66"><div class="lab">${lab}</div><div class="big">${val} <small>${unit}</small></div>${d}${sp?spark(sp,color||'#2dd4bf'):''}</div>`}
+ return `<div class="card" style="border-top:2px solid ${(color||'#3DBE5A')}66"><div class="lab">${lab}</div><div class="big">${val} <small>${unit}</small></div>${d}${sp?spark(sp,color||'#3DBE5A'):''}</div>`}
 // dagelijkse waarden
 function dv(key,scale=1,pred=inR){return days.filter(d=>pred(d)&&DAILY[d][key]!=null).map(d=>({d,v:DAILY[d][key]*scale}))}
 function dtile(lab,key,unit,good,color,scale=1,dec=0){const c=dv(key,scale),p=dv(key,scale,inP);if(!c.length)return'';
@@ -174,7 +207,7 @@ const dh=q=>fmt(q>1000?q/3600:q/60,1)+' uur',tm=q=>{q=((q%1440)+1440)%1440;retur
   if(hd){const y=DAILY[hd],hs=nlw(y.hrvSt);if(hs)R2.push(['HRV-status',hs[0].toUpperCase()+hs.slice(1)+(y.hrvLo&&y.hrvHi?` <span class="mt">(basislijn ${y.hrvLo}–${y.hrvHi} ms)</span>`:'')]);const ha=nlHrv(y.hrvF||y.hrvSt);if(ha)R2.push(['HRV-advies',ha])}
   $('g_coach').innerHTML=R2.length?`<div class="card"><div class="lab">Slaapcoach · van Garmin</div>${R2.map(r=>`<div class="srow" style="gap:18px;padding:6px 0"><span class="mt">${r[0]}</span><b style="text-align:right">${r[1]}</b></div>`).join('')}</div>`:''}
  const g=[],wk=days.filter(d=>d>=ago(7));
- const im=wk.map(d=>DAILY[d].intensity).filter(v=>v!=null);const igv=days.filter(d=>DAILY[d].ig>0).map(d=>DAILY[d].ig).pop();if(im.length)g.push(['Intensieve minuten (7 dagen)',im.reduce((a,b)=>a+b,0),igv||150,'min','#2dd4bf',igv?'jouw Garmin-weekdoel':'standaarddoel van Garmin']);
+ const im=wk.map(d=>DAILY[d].intensity).filter(v=>v!=null);const igv=days.filter(d=>DAILY[d].ig>0).map(d=>DAILY[d].ig).pop();if(im.length)g.push(['Intensieve minuten (7 dagen)',im.reduce((a,b)=>a+b,0),igv||150,'min','#3DBE5A',igv?'jouw Garmin-weekdoel':'standaarddoel van Garmin']);
  const sl=days.filter(d=>d>=ago(7)&&DAILY[d].sleepSec>0).map(d=>DAILY[d].sleepSec/3600);const snv=days.filter(d=>DAILY[d].snB||DAILY[d].snA).map(d=>DAILY[d].snB||DAILY[d].snA).pop(),sgh=snv?(snv>1000?snv/3600:snv/60):0;if(sl.length>=3)g.push(['Slaap, gemiddeld per nacht',avg(sl),sgh>=4&&sgh<=12?sgh:8,'uur','#a78bfa',sgh>=4&&sgh<=12?'jouw slaapbehoefte volgens Garmin':'richtlijn 8 uur, geen Garmin-waarde']);
  const stp=days.filter(d=>d>=ago(7)&&DAILY[d].steps>0).map(d=>DAILY[d].steps);const sgv=days.filter(d=>DAILY[d].sg>0).map(d=>DAILY[d].sg).pop();if(stp.length>=3)g.push(['Stappen, gemiddeld per dag',avg(stp),sgv||10000,'','#60a5fa',sgv?'jouw Garmin-dagdoel':'richtlijn 10.000, geen Garmin-waarde']);
  const bb=days.filter(d=>d>=ago(7)&&DAILY[d].bbHigh!=null).map(d=>DAILY[d].bbHigh);if(bb.length>=3)g.push(['Body Battery, gemiddelde piek',avg(bb),100,'','#34d399','schaal van Garmin: maximaal 100']);
@@ -199,7 +232,7 @@ function flags(){const f=[];const last=(k,n,off=0)=>days.filter(d=>d>=ago(n+off)
 // pagina's
 function overzicht(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP(dateOf(a)));vandaag();jaar();
  const wkS=(l,f)=>{const m={};l.forEach(a=>m[bk(dateOf(a))]=(m[bk(dateOf(a))]||0)+f(a));return bucketsIn().map(w=>m[w]||0)};
- $('o_tiles').innerHTML=tile('Activiteiten',fmt(c.length),'',c.length,p.length,0,wkS(c,()=>1),'#2dd4bf')+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),0,wkS(c,km),'#60a5fa')+tile('Tijd',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),0,wkS(c,hrs),'#fbbf24')+tile('Hoogtemeters',fmt(sum(c,a=>a.elevationGain||0)),'m',sum(c,a=>a.elevationGain||0),sum(p,a=>a.elevationGain||0),0,wkS(c,a=>a.elevationGain||0),'#fb923c');
+ $('o_tiles').innerHTML=tile('Activiteiten',fmt(c.length),'',c.length,p.length,0,wkS(c,()=>1),'#3DBE5A')+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),0,wkS(c,km),'#60a5fa')+tile('Tijd',fmt(sum(c,hrs)),'uur',sum(c,hrs),sum(p,hrs),0,wkS(c,hrs),'#fbbf24')+tile('Hoogtemeters',fmt(sum(c,a=>a.elevationGain||0)),'m',sum(c,a=>a.elevationGain||0),sum(p,a=>a.elevationGain||0),0,wkS(c,a=>a.elevationGain||0),'#fb923c');
  const ws=bucketsIn();
  mk('o_week',{type:'bar',data:{labels:ws,datasets:GROUPS.map(g=>({label:g,backgroundColor:COL[g],data:ws.map(w=>sum(c.filter(a=>bk(dateOf(a))===w&&grp(a)===g),hrs))}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:12}},y:{stacked:true}}}});
  pager('o_recent','o_more',ACTS.slice().reverse(),8)}
@@ -209,7 +242,7 @@ function vk(lab,o,txt,unit,color,sub){const old=o&&o.d<ago(1);return `<div class
 function vandaag(){
  const sl=lastv('sleepScore'),sd=lastv('sleepSec'),hv=lastv('hrv'),bb=lastv('bbHigh'),rh=lastv('restHR');
  const hs=hv&&nlw(DAILY[hv.d].hrvSt);
- $('vd1').innerHTML=vk('Slaapscore',sl,sl&&sl.v,'/100','#a78bfa',(sl?ssl(sl.v)+' · ':'')+(sd?hm(sd.v/3600)+' uur':''))+vk('HRV',hv,hv&&hv.v,'ms','#34d399',hs?'status: '+hs:'')+vk('Body Battery',bb,bb&&bb.v,'','#5fd0c4','piek van de dag')+vk('Rusthartslag',rh,rh&&rh.v,'bpm','#60a5fa','laagste van de dag');
+ $('vd1').innerHTML=vk('Slaapscore',sl,sl&&sl.v,'/100','#a78bfa',(sl?ssl(sl.v)+' · ':'')+(sd?hm(sd.v/3600)+' uur':''))+vk('HRV',hv,hv&&hv.v,'ms','#34d399',hs?'status: '+hs:'')+vk('Body Battery',bb,bb&&bb.v,'','#3DBE5A','piek van de dag')+vk('Rusthartslag',rh,rh&&rh.v,'bpm','#60a5fa','laagste van de dag');
  const a=ACTS[ACTS.length-1];
  const la=a?`<div class="card" style="border-top:2px solid ${COL[grp(a)]}55"><div class="lab">Laatste activiteit</div><div class="big">${km(a)>0.1?fmt(km(a),1)+' <small>km</small>':hm(hrs(a))+' <small>uur</small>'}</div><div class="dl">${grp(a)} · ${MON(dateOf(a))}${isRun(a)&&pace(a)?' · '+mmss(pace(a))+' /km':''}</div></div>`:vk('Laatste activiteit',null);
  const w0=wk(todayS),p0=addD(w0,-7),p1=addD(todayS,-7);
@@ -236,7 +269,7 @@ function hardlopen(){const all=ACTS.filter(a=>isRun(a)&&km(a)>1.6&&speed(a)>0),c
  const vl=dv('vo2'),vp=dv('vo2',1,inP);
  $('r_tiles').innerHTML=tile('Runs',fmt(c.length),'',c.length,p.length,1)+tile('Afstand',fmt(sum(c,km)),'km',sum(c,km),sum(p,km),1)+tile('Gem. tempo',mmss(pc(c)),'/km',pc(c),pc(p),-1)+tile('Gem. hartslag',hr(c)?fmt(hr(c)):'-','bpm',hr(c),hr(p),0)+(vl.length?tile('VO2max',fmt(vl[vl.length-1].v,0),'',vl[vl.length-1].v,vp.length?vp[vp.length-1].v:null,1):'')+tile('Langste run',c.length?fmt(km(best(c,km)),1):'-','km');
  const ws=bucketsIn();const wr=w=>c.filter(a=>bk(dateOf(a))===w);
- mk('r_km',{type:'bar',data:{labels:ws,datasets:[{data:ws.map(w=>sum(wr(w),km)),backgroundColor:'#2dd4bf'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}}}}});
+ mk('r_km',{type:'bar',data:{labels:ws,datasets:[{data:ws.map(w=>sum(wr(w),km)),backgroundColor:'#3DBE5A'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}}}}});
  mk('r_pace',{type:'line',data:{labels:ws,datasets:[{data:ws.map(w=>wr(w).length?pc(wr(w)):null),borderColor:'#60a5fa',borderWidth:1.8,pointRadius:2,spanGaps:true,tension:.25}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10}},y:{reverse:true,ticks:{callback:v=>mmss(v)}}}}});
  mk('r_sc',{type:'scatter',data:{datasets:[{data:c.map(a=>({x:new Date(dateOf(a)).getTime(),y:pace(a),km:km(a),hr:a.averageHR})).filter(p=>p.y>2.5&&p.y<10),backgroundColor:'rgba(45,212,191,.6)',pointRadius:3.5}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:q=>`${new Date(q.raw.x).toLocaleDateString('nl-NL')} · ${fmt(q.raw.km,1)} km · ${mmss(q.raw.y)} /km · HR ${q.raw.hr?Math.round(q.raw.hr):'-'}`}}},scales:{x:{type:'linear',ticks:{callback:v=>new Date(v).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'2-digit'}),maxTicksLimit:7}},y:{reverse:true,ticks:{callback:v=>mmss(v)}}}}});
  const vo=series('vo2');$('vocard').style.display=vo?'':'none';if(vo)mk('r_vo',{type:'line',data:{labels:vo.labels,datasets:[{data:vo.data,borderColor:'#a78bfa',backgroundColor:'#a78bfa22',fill:true,borderWidth:1.8,pointRadius:0,tension:.25}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}},y:{ticks:{precision:0}}}}});
@@ -289,7 +322,7 @@ function voetbal(){const all=ACTS.filter(a=>grp(a)==='Voetbal'),c=all.filter(a=>
  mk('v_dur',{type:'line',data:{labels:ms,datasets:[{data:ms.map(m=>{const l=c.filter(a=>dateOf(a).startsWith(m));return sum(l,hrs)*60/l.length}),borderColor:'#3b82f6',borderWidth:1.8,pointRadius:2,tension:.25}]},options:{plugins:{legend:{display:false}}}});
  pager('v_list','v_more',all.slice().reverse(),15)}
 const GM=[['sleepScore','Slaapscore','#a78bfa',1],['hrv','HRV (ms, nacht)','#34d399',1]];
-const GX=[['sleepSec','Slaapduur (uur)','#a78bfa',1/3600],['sleepHR','Hartslag tijdens slaap (bpm)','#f87171',1],['bbCh','Body Battery opgeladen','#34d399',1],['bbHigh','Body Battery, piek','#2dd4bf',1],['sst','Stress tijdens slaap','#fb923c',1],['sresp','Ademhaling tijdens slaap (per min)','#38bdf8',1],['awk','Keer wakker','#94a3b8',1],['restHR','Rusthartslag (bpm)','#60a5fa',1],['stress','Stress (0-100)','#fb923c',1],['steps','Stappen per dag','#2dd4bf',1],['intensity','Intensiteitsminuten','#fbbf24',1],['resp','Ademhaling (per min)','#38bdf8',1]];
+const GX=[['sleepSec','Slaapduur (uur)','#a78bfa',1/3600],['sleepHR','Hartslag tijdens slaap (bpm)','#f87171',1],['bbCh','Body Battery opgeladen','#34d399',1],['bbHigh','Body Battery, piek','#3DBE5A',1],['sst','Stress tijdens slaap','#fb923c',1],['sresp','Ademhaling tijdens slaap (per min)','#38bdf8',1],['awk','Keer wakker','#94a3b8',1],['restHR','Rusthartslag (bpm)','#60a5fa',1],['stress','Stress (0-100)','#fb923c',1],['steps','Stappen per dag','#3DBE5A',1],['intensity','Intensiteitsminuten','#fbbf24',1],['resp','Ademhaling (per min)','#38bdf8',1]];
 function dcharts(L,box,pre,stg){$(box).innerHTML='';let n=0;L.forEach(([k,t,c,s])=>{const se=series(k,s);if(!se||!se.data.length)return;n++;
   $(box).insertAdjacentHTML('beforeend',`<div class="card"><div class="lab">${t}</div><div class="chart"><canvas id="${pre}${k}"></canvas></div></div>`);
   mk(pre+k,{type:'line',data:{labels:se.labels,datasets:[{data:se.data,borderColor:c,backgroundColor:c+'22',fill:true,borderWidth:1.6,pointRadius:0,tension:.25}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}}}}})});
@@ -345,10 +378,10 @@ function showRun(id){const a=ACTS.find(x=>String(x.id)===String(id)),d=DET[id];i
  const r=d.r||[],sv=$('mroute');
  if(r.length>2){const la=r.reduce((s,p)=>s+p[0],0)/r.length,cs=Math.cos(la*Math.PI/180),xs=r.map(p=>p[1]*cs),ys=r.map(p=>-p[0]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sc=Math.min(280/((x1-x0)||1e-9),200/((y1-y0)||1e-9)),ox=(300-(x1-x0)*sc)/2,oy=(220-(y1-y0)*sc)/2;
   const P=xs.map((x,i)=>[(ox+(x-x0)*sc).toFixed(1),(oy+(ys[i]-y0)*sc).toFixed(1)]);
-  sv.innerHTML=`<polyline fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round" points="${P.map(p=>p.join(',')).join(' ')}"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="5" fill="#34d399"/><circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="5" fill="#f87171"/>`}
+  sv.innerHTML=`<polyline fill="none" stroke="#3DBE5A" stroke-width="2.5" stroke-linejoin="round" points="${P.map(p=>p.join(',')).join(' ')}"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="5" fill="#34d399"/><circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="5" fill="#f87171"/>`}
  else sv.innerHTML='<text x="150" y="110" fill="#7d8b9a" text-anchor="middle" font-size="12">Geen route (binnen of geen GPS)</text>';
  mch.forEach(c=>c.destroy());mch=[];const sp=d.sp||[];
- if(sp.length)mch.push(new Chart('m_sp',{type:'line',data:{labels:sp.map((_,i)=>i+1+' km'),datasets:[{label:'Tempo',data:sp.map(x=>x[0]/60),borderColor:'#2dd4bf',yAxisID:'y',borderWidth:2,pointRadius:2,tension:.2},{label:'Hartslag',data:sp.map(x=>x[1]),borderColor:'#f87171',yAxisID:'y2',borderWidth:1.5,pointRadius:0,tension:.2}]},options:{maintainAspectRatio:false,animation:false,scales:{y:{reverse:true,ticks:{callback:v=>mmss(v)}},y2:{position:'right',grid:{drawOnChartArea:false}}},plugins:{tooltip:{callbacks:{label:q=>q.dataset.yAxisID==='y'?'Tempo '+mmss(q.raw)+' /km':'HR '+q.raw}}}}}));
+ if(sp.length)mch.push(new Chart('m_sp',{type:'line',data:{labels:sp.map((_,i)=>i+1+' km'),datasets:[{label:'Tempo',data:sp.map(x=>x[0]/60),borderColor:'#3DBE5A',yAxisID:'y',borderWidth:2,pointRadius:2,tension:.2},{label:'Hartslag',data:sp.map(x=>x[1]),borderColor:'#f87171',yAxisID:'y2',borderWidth:1.5,pointRadius:0,tension:.2}]},options:{maintainAspectRatio:false,animation:false,scales:{y:{reverse:true,ticks:{callback:v=>mmss(v)}},y2:{position:'right',grid:{drawOnChartArea:false}}},plugins:{tooltip:{callbacks:{label:q=>q.dataset.yAxisID==='y'?'Tempo '+mmss(q.raw)+' /km':'HR '+q.raw}}}}}));
  mch.push(new Chart('m_z',{type:'bar',data:{labels:ZN,datasets:[{data:zmin(d),backgroundColor:ZC}]},options:{maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}}}}));
  $('mo').hidden=false;document.body.style.overflow='hidden'}
 const closeRun=()=>{$('mo').hidden=true;document.body.style.overflow=''};
@@ -371,9 +404,22 @@ const INFO=[[/herstel/,'Samen laten HRV en rusthartslag zien hoe goed je herstel
 [/keer wakker/,'Hoe vaak je volgens Garmin wakker werd. Af en toe wakker worden is normaal.']];
 const ssl=v=>v>=90?'uitstekend':v>=80?'goed':v>=60?'redelijk':'zwak';
 function addInfo(){document.querySelectorAll('.page.on .lab').forEach(l=>{if(l.querySelector('.ii'))return;const t=l.textContent.toLowerCase();const m=INFO.find(x=>x[0].test(t));if(!m)return;const i=document.createElement('span');i.className='ii';i.textContent='ⓘ';i.title='Uitleg';i.onclick=e=>{e.stopPropagation();const n=l.nextElementSibling;if(n&&n.classList.contains('inote'))n.remove();else{const d=document.createElement('div');d.className='inote';d.textContent=m[1];l.after(d)}};l.appendChild(i)})}
+
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function checklist(){const h=$('o_chk');if(!h)return;const sl=days.filter(d=>DAILY[d].sleepSec>0).pop(),st=days[days.length-1];
+ const x=DAILY[st],sx=sl?DAILY[sl]:null,nd=sx&&(sx.snA||sx.snB),need=nd?(nd>1000?nd/3600:nd/60):7.5;
+ let ck={};try{ck=JSON.parse(localStorage.getItem('dash-check')||'{}')}catch(e){}
+ const IT=[['steps','Stappendoel gehaald',d=>DAILY[d].steps!=null&&DAILY[d].sg>0&&DAILY[d].steps>=DAILY[d].sg,()=>`${fmt(x.steps||0,0)} van ${fmt(x.sg||0,0)} stappen`],
+  ['sleep','Genoeg geslapen',d=>DAILY[d].sleepSec>0&&DAILY[d].sleepSec/3600>=need,()=>sx?`${fmt(sx.sleepSec/3600,1)} van ${fmt(need,1)} uur`:'geen slaapdata']];
+ const render=()=>{h.innerHTML=IT.map(it=>{const k=st+'|'+it[0],auto=it[2](st),on=ck[k]!=null?ck[k]:auto,hist=days.slice(-14).map(it[2]);return `<div class="chk ${on?'on':''}" data-k="${k}"><div class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></div><div class="t">${it[1]}<small>${it[3]()} · automatisch uit Garmin, tik om aan te passen</small></div><div class="dots" title="Laatste 14 dagen">${hist.map(v=>`<i class="${v?'on':''}"></i>`).join('')}</div></div>`}).join('')+'<div class="foot" style="display:flex;gap:7px;align-items:center;font-size:11.5px;color:var(--mute);margin-top:12px"><b style="width:6px;height:6px;border-radius:50%;background:var(--rec)"></b>Garmin · Derived in part from Garmin device data</div>';
+  h.querySelectorAll('.chk').forEach(e=>e.onclick=()=>{const k=e.dataset.k,it=IT.find(i=>k.endsWith('|'+i[0])),cur=ck[k]!=null?ck[k]:it[2](st);ck[k]=!cur;try{localStorage.setItem('dash-check',JSON.stringify(ck))}catch(er){}render()})};render()}
+function enhance(){document.querySelectorAll('.page.on .card').forEach((c,i)=>c.style.setProperty('--d',Math.min(i,14)*50+'ms'));
+ if(REDUCED)return;document.querySelectorAll('.page.on .big').forEach(el=>{const n=el.firstChild;if(!n||n.nodeType!==3)return;const m=n.textContent.trim();if(!/^[\d.,]+$/.test(m))return;const dec=(m.split(',')[1]||'').length,to=parseFloat(m.replace(/\./g,'').replace(',','.'));if(!isFinite(to))return;const t0=performance.now(),sp=n.textContent.match(/^\s*/)[0],f=v=>sp+v.toLocaleString('nl-NL',{minimumFractionDigits:dec,maximumFractionDigits:dec});const st=t=>{const p=Math.min(1,(t-t0)/900);n.textContent=f(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
+document.addEventListener('mousemove',e=>{const c=e.target.closest&&e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');if(!REDUCED&&r.height<520)c.style.transform=`perspective(900px) translateY(-4px) rotateX(${((.5-y)*4).toFixed(2)}deg) rotateY(${((x-.5)*4).toFixed(2)}deg)`});
+document.addEventListener('mouseout',e=>{const c=e.target.closest&&e.target.closest('.card');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
 function render(){charts.forEach(c=>c.destroy());charts=[];document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+PAGE));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===PAGE));$('ttl').textContent=TITLES[PAGE];
- $('pbox').style.display=PAGE==='activiteiten'?'none':'';setPer();pills();document.querySelectorAll('.gu').forEach(e=>e.textContent={d:'dag',w:'week',m:'maand'}[GR()]);$('volh').textContent='Trainingsvolume · '+perLabel();$('gth').textContent='Gemiddelden · '+perLabel();flags();cards();FN[PAGE]();addInfo()}
+ $('pbox').style.display=PAGE==='activiteiten'?'none':'';setPer();pills();document.querySelectorAll('.gu').forEach(e=>e.textContent={d:'dag',w:'week',m:'maand'}[GR()]);$('volh').textContent='Trainingsvolume · '+perLabel();$('gth').textContent='Gemiddelden · '+perLabel();flags();cards();FN[PAGE]();checklist();addInfo();enhance()}
 const RG=[[7,'7 dagen'],[30,'30 dagen'],[90,'90 dagen'],[0,'Alles']];
 const y0=ACTS[0]?+dateOf(ACTS[0]).slice(0,4):thisY;
 $('sy').innerHTML='<option value="">Jaar</option>'+Array.from({length:thisY-y0+1},(_,i)=>`<option>${thisY-i}</option>`).join('');
