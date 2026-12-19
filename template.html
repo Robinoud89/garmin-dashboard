@@ -82,6 +82,17 @@ select,input{height:42px;padding:0 14px}
 .chk .dots{display:flex;gap:5px}.chk .dots i{width:10px;height:10px;border-radius:50%;background:#2c2e31;display:block}.chk .dots i.on{background:var(--acc)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:760px){nav{width:auto;height:64px;padding:8px 10px}nav a::after{display:none}main{margin-left:0;padding:22px 16px 90px}h1{font-size:28px}}
+
+.vt{display:flex;flex-direction:column;min-height:176px}.vh{display:flex;justify-content:space-between;align-items:center;gap:8px}.vh .lab{margin:0}
+.pl{font-size:11px;font-weight:500;color:var(--acc);border:1px solid #1c6f89;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.vb{margin-top:14px}.vb .big{margin:0;line-height:1}.vb .big small{font-size:13px;letter-spacing:0;font-weight:400}
+.vx{display:flex;align-items:center;gap:14px;margin-top:10px}.vx .rg{flex:none}
+.sp2{display:block;width:100%;height:40px;margin-top:12px}
+.bar{height:8px;background:#2c2e31;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:999px;transition:width .9s cubic-bezier(.2,.7,.2,1)}.bar.g i{background:#6b6e72}
+.vt>.bar,.vt>.bs{margin-top:16px}.bs{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.wb{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:12px;color:var(--mute);margin-top:12px}
+.vf{margin-top:auto;padding-top:12px;font-size:12px;color:var(--mute);border-top:1px solid #2a2c2f}
+.vc{margin-top:14px;font-size:15px;line-height:1.5;flex:1;padding-bottom:12px}
 </style></head><body>
 <nav><div class="logo">R</div><a data-p="overzicht" data-tip="Overzicht" aria-label="Overzicht"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></a><a data-p="hardlopen" data-tip="Hardlopen" aria-label="Hardlopen"><svg viewBox="0 0 24 24"><path d="M13 4a1.5 1.5 0 1 0 0 .01"/><path d="M8 21l3-6 3 2v4"/><path d="M11 15l-1-4 4-2 3 3h3"/><path d="M10 11L7 12"/></svg></a><a data-p="training" data-tip="Training" aria-label="Training"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></a><a data-p="kracht" data-tip="Kracht" aria-label="Kracht"><svg viewBox="0 0 24 24"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg></a><a data-p="voetbal" data-tip="Voetbal" aria-label="Voetbal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8l3 2-1 4h-4l-1-4z"/><path d="M12 3v5M5 9l4 1M19 9l-4 1M7 19l3-5M17 19l-3-5"/></svg></a><a data-p="gezondheid" data-tip="Gezondheid" aria-label="Gezondheid"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21l7.1-6.6 1.7-1.7a5 5 0 0 0 0-7.1z"/><path d="M5 12h3l2-3 3 6 2-3h4"/></svg></a><a data-p="activiteiten" data-tip="Activiteiten" aria-label="Activiteiten"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a><div class="foot" id="foot"></div></nav>
 <main>
@@ -238,18 +249,36 @@ function overzicht(){const c=ACTS.filter(a=>inR(dateOf(a))),p=ACTS.filter(a=>inP
  pager('o_recent','o_more',ACTS.slice().reverse(),8)}
 const MON=d=>new Date(d+'T12:00:00').toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
 function lastv(k){for(let i=days.length-1;i>=0;i--){const v=DAILY[days[i]][k];if(v!=null&&(k!=='sleepSec'||v>0))return{v,d:days[i]}}return null}
-function vk(lab,o,txt,unit,color,sub){const old=o&&o.d<ago(1);return `<div class="card" style="border-top:2px solid ${color}55"><div class="lab">${lab}</div><div class="big">${o?txt:'–'} <small>${o?unit:''}</small></div><div class="dl">${!o?'geen meting':old?'laatste meting '+MON(o.d):(sub||'&nbsp;')}</div></div>`}
+function vt(lab,pill,big,unit,viz,foot,extra){return `<div class="card vt"><div class="vh"><span class="lab">${lab}</span>${pill?`<span class="pl">${pill}</span>`:''}</div><div class="vb"><div class="big">${big}<small>${unit?' '+unit:''}</small></div>${extra||''}</div>${viz||''}<div class="vf">${foot||'&nbsp;'}</div></div>`}
+function sp2(v,band,dot){v=v.filter(x=>x!=null);if(v.length<2)return '';const W=240,H=40,all=v.concat(band?band.flat():[]),mn=Math.min(...all),mx=Math.max(...all),r=(mx-mn)||1,X=i=>i/(v.length-1)*W,Y=y=>H-4-(y-mn)/r*(H-8);
+ const bd=band?`<rect x="0" y="${Y(band[1]).toFixed(1)}" width="${W}" height="${Math.max(2,Y(band[0])-Y(band[1])).toFixed(1)}" fill="#fff" opacity=".07"/>`:'';
+ return `<svg class="sp2" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bd}<polyline fill="none" stroke="${dot?'#A3A19C':'#2AA8D0'}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${v.map((y,i)=>X(i).toFixed(1)+','+Y(y).toFixed(1)).join(' ')}"/></svg>`}
+function ring2(p,col){const C=2*Math.PI*31;return `<svg width="76" height="76" viewBox="0 0 76 76" class="rg"><circle cx="38" cy="38" r="31" fill="none" stroke="#2c2e31" stroke-width="7"/><circle cx="38" cy="38" r="31" fill="none" stroke="${col||'#2AA8D0'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*Math.max(0,Math.min(1,p))).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/></svg>`}
 function vandaag(){
  const sl=lastv('sleepScore'),sd=lastv('sleepSec'),hv=lastv('hrv'),bb=lastv('bbHigh'),rh=lastv('restHR');
  const hs=hv&&nlw(DAILY[hv.d].hrvSt);
- $('vd1').innerHTML=vk('Slaapscore',sl,sl&&sl.v,'/100','#a78bfa',(sl?ssl(sl.v)+' · ':'')+(sd?hm(sd.v/3600)+' uur':''))+vk('HRV',hv,hv&&hv.v,'ms','#34d399',hs?'status: '+hs:'')+vk('Body Battery',bb,bb&&bb.v,'','#2AA8D0','piek van de dag')+vk('Rusthartslag',rh,rh&&rh.v,'bpm','#60a5fa','laagste van de dag');
+ const ser=(k,n)=>days.slice(-n).map(d=>DAILY[d][k]);
+ const dlt=(o,k,u)=>{if(!o)return 'geen meting';const pr=days.filter(d=>d<o.d).slice(-30).map(d=>DAILY[d][k]).filter(v=>v!=null&&(k!=='sleepSec'||v>0));if(pr.length<5)return '&nbsp;';const m=pr.reduce((x,y)=>x+y,0)/pr.length,df=o.v-m;return (df>=0?'+':'−')+fmt(Math.abs(df),u||0)+' t.o.v. 30-daags gemiddelde'};
+ const old=o=>o&&o.d<ago(1)?'laatste meting '+MON(o.d):null;
+ const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+ const nn=(l,o)=>o?'':`<div class="mt">geen meting</div>`;
+ let h='';
+ h+=vt('Slaapscore',sl?cap(ssl(sl.v)):'',sl?sl.v:'–',sl?'/100':'','',old(sl)||dlt(sl,'sleepScore'),sl?`<div class="vx">${ring2(sl.v/100)}<span class="dl">${sd?hm(sd.v/3600)+' geslapen':''}</span></div>`:'');
+ const hd=hv&&DAILY[hv.d],hb=hd&&hd.hrvLo!=null&&hd.hrvHi!=null?[hd.hrvLo,hd.hrvHi]:null;
+ h+=vt('HRV',hs?cap(hs):'',hv?hv.v:'–',hv?'ms':'',hv?sp2(ser('hrv',30),hb):'',old(hv)||(dlt(hv,'hrv')+(hb?' · basislijn '+hb[0]+' tot '+hb[1]:'')));
+ const bl=v=>v<=25?'Laag':v<=50?'Gemiddeld':v<=75?'Hoog':'Zeer hoog';
+ h+=vt('Body Battery',bb?bl(bb.v):'',bb?bb.v:'–',bb?'piek':'',bb?`<div class="bar"><i style="width:${bb.v}%"></i></div><div class="bs"><span>0</span><span>laag 25</span><span>hoog 75</span><span>100</span></div>`:'',old(bb)||dlt(bb,'bbHigh'));
+ let rp='';if(rh){const pr=days.filter(d=>d<rh.d).slice(-30).map(d=>DAILY[d].restHR).filter(v=>v!=null);if(pr.length>4){const m=pr.reduce((x,y)=>x+y,0)/pr.length;rp=rh.v<m-1.5?'Lager dan normaal':rh.v>m+1.5?'Hoger dan normaal':'Stabiel'}}
+ h+=vt('Rusthartslag',rp,rh?rh.v:'–',rh?'bpm':'',rh?sp2(ser('restHR',30),null,1):'',old(rh)||dlt(rh,'restHR'));
+ $('vd1').innerHTML=h;
  const a=ACTS[ACTS.length-1];
- const la=a?`<div class="card" style="border-top:2px solid ${COL[grp(a)]}55"><div class="lab">Laatste activiteit</div><div class="big">${km(a)>0.1?fmt(km(a),1)+' <small>km</small>':hm(hrs(a))+' <small>uur</small>'}</div><div class="dl">${grp(a)} · ${MON(dateOf(a))}${isRun(a)&&pace(a)?' · '+mmss(pace(a))+' /km':''}</div></div>`:vk('Laatste activiteit',null);
+ const la=a?vt('Laatste activiteit',grp(a),km(a)>0.1?fmt(km(a),1):hm(hrs(a)),km(a)>0.1?'km':'uur','',MON(dateOf(a))+(km(a)>0.1?' · '+hm(hrs(a))+' uur':'')+(isRun(a)&&pace(a)?' · '+mmss(pace(a))+' /km':'')):vt('Laatste activiteit','','–','','','geen activiteit');
  const w0=wk(todayS),p0=addD(w0,-7),p1=addD(todayS,-7);
  const tw=ACTS.filter(x=>dateOf(x)>=w0),pw=ACTS.filter(x=>dateOf(x)>=p0&&dateOf(x)<=p1);
- const wc=`<div class="card" style="border-top:2px solid #fbbf2455"><div class="lab">Deze week</div><div class="big">${fmt(sum(tw,hrs),1)} <small>uur</small></div><div class="dl">${tw.length} activiteiten · vorige week op dit punt ${fmt(sum(pw,hrs),1)} uur (${pw.length})</div></div>`;
- const nx=sd?DAILY[sd.d]:null,tx=[nlm(nx&&nx.sf,NLR),nlm(nx&&nx.sp,NLI)||nlm(nx&&nx.si,NLI)].filter(Boolean);if(!tx.length){const h=nlHrv(hv&&(DAILY[hv.d].hrvF||DAILY[hv.d].hrvSt));if(h)tx.push(h)}
- const cc=`<div class="card" style="border-top:2px solid #a78bfa55"><div class="lab">Slaapcoach</div><div style="margin-top:10px;font-size:15px;line-height:1.5">${tx.join(' ')||'<span class="mt">geen coachgegevens</span>'}</div></div>`;
+ const t1=sum(tw,hrs),t0=sum(pw,hrs),mx=Math.max(t1,t0,.1);
+ const wc=vt('Deze week',(t1-t0>=0?'+':'−')+fmt(Math.abs(t1-t0),1)+' uur',fmt(t1,1),'uur',`<div class="wb"><span>Deze week</span><div class="bar"><i style="width:${t1/mx*100}%"></i></div><span>Vorige week</span><div class="bar g"><i style="width:${t0/mx*100}%"></i></div></div>`,tw.length+' activiteiten · vorige week op dit punt '+fmt(t0,1)+' uur ('+pw.length+')');
+ const nx=sd?DAILY[sd.d]:null,tx=[nlm(nx&&nx.sf,NLR),nlm(nx&&nx.sp,NLI)||nlm(nx&&nx.si,NLI)].filter(Boolean);if(!tx.length){const h2=nlHrv(hv&&(DAILY[hv.d].hrvF||DAILY[hv.d].hrvSt));if(h2)tx.push(h2)}
+ const cc=`<div class="card vt"><div class="vh"><span class="lab">Slaapcoach</span></div><div class="vc">${tx.join(' ')||'<span class="mt">geen coachgegevens</span>'}</div><div class="vf">Garmin</div></div>`;
  $('vd2').innerHTML=la+wc+cc}
 function jaar(){const f=`${thisY}-01-01`,pf=`${thisY-1}-01-01`,pt=`${thisY-1}-${todayS.slice(5)}`;
  const row=(l,c,p,col)=>{const k1=sum(c,km),k0=sum(p,km),h1=sum(c,hrs),h0=sum(p,hrs),d=h0>0?(h1-h0)/h0*100:null;
