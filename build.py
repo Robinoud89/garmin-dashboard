@@ -77,6 +77,12 @@ for a in raw["activities"].values():
         "ex": [{k: s.get(k) for k in ("category", "sets", "reps", "volume", "maxWeight")} for s in (a.get("summarizedExerciseSets") or []) if isinstance(s, dict)] or None,
     })
 acts.sort(key=lambda x: x["startTimeLocal"])
+_u, _dub = {}, set()
+for a in acts:  # dezelfde activiteit die twee keer is opgeslagen telt één keer
+    _k = (a["startTimeLocal"], a["type"], round(a["duration"] or 0), round(a["distance"] or 0))
+    if _k in _u: _dub.add(str(a["id"]))
+    else: _u[_k] = a
+acts = list(_u.values())
 
 # --- dagwaarden
 daily = {}
@@ -156,6 +162,13 @@ for name, ranges in raw["ranges"].items():
                 setd(d, "bbCh", it.get("charged")); setd(d, "bbDr", it.get("drained"))
 daily = dict(sorted(daily.items()))
 
+# een dutje overdag (begonnen tussen 07:00 en 12:00, korter dan 5 uur) is geen nacht
+_dut = set()
+for _d, _x in daily.items():
+    if 420 < _x.get("bed", 0) < 720 and 0 < (_x.get("sleepSec") or 0) < 18000:
+        _dut.add(_d)
+        for _f in ("sleepSec", "deep", "light", "rem", "awake", "sleepHR", "sleepScore", "awk", "sst", "sresp", "bed", "wake", "sf", "si", "sp"): _x.pop(_f, None)
+
 det = {}
 if Path("data/details.enc").exists():
     try:
@@ -199,6 +212,13 @@ for _k, _v in (det.get("extra") or {}).items():
 tpl = Path("template.html").read_text()
 refresh = f"https://github.com/{REPO}/actions/workflows/update.yml" if REPO else "#"
 inner = tpl.replace("__ACTS__", json.dumps(acts)).replace("__DAILY__", json.dumps(daily)).replace("__REFRESH__", refresh).replace("__BUILT__", str(int(datetime.now(timezone.utc).timestamp() * 1000))).replace("__DET__", json.dumps(DET, separators=(",", ":"))).replace("__HRZ__", json.dumps(HRZ))
+
+from controle import controle
+try:
+    fout = controle(raw, inner, tpl, _dub, _dut)
+except Exception as e:
+    print("CONTROLE kon niet draaien:", type(e).__name__); fout = -1
+inner = inner.replace("__CHECK__", str(fout))
 
 blob = encrypt(inner.encode(), PW)
 gate = Path("gate.html").read_text().replace("__BLOB__", json.dumps(blob))
