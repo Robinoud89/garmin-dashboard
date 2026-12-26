@@ -262,7 +262,7 @@ const ZT=(c)=>{const z=[0,0,0,0,0];c.forEach(a=>{const d=DET[a.id];if(d&&d.h)zmi
 function hbase(d,k){const v=days.filter(x=>x<d&&x>=addD(d,-28)&&DAILY[x][k]!=null).map(x=>DAILY[x][k]);if(v.length<10)return null;const m=avg(v),sdv=Math.sqrt(avg(v.map(x=>(x-m)**2)));return sdv>0?{m,s:sdv}:null}
 function h3(d,k){const v=[0,1,2].map(i=>DAILY[addD(d,-i)]).filter(x=>x&&x[k]!=null).map(x=>x[k]);return v.length>=2?avg(v):null}
 function dvg(d){const bh=hbase(d,'hrv'),br=hbase(d,'restHR'),a=h3(d,'hrv'),r=h3(d,'restHR'),lo=DAILY[d]&&DAILY[d].hrvLo;if(!br||a==null||r==null||(!bh&&!lo))return null;return (lo?a<lo:a<bh.m-.75*bh.s)&&r>br.m+.75*br.s}
-function norm(k){const L=days.filter(d=>DAILY[d][k]!=null),l=L[L.length-1];if(!l)return null;const pr=L.filter(d=>d<l&&d>=addD(l,-30)).map(d=>DAILY[d][k]);if(pr.length<10)return null;
+function norm(k){const L=days.filter(d=>DAILY[d][k]>0),l=L[L.length-1];if(!l)return null;const pr=L.filter(d=>d<l&&d>=addD(l,-30)).map(d=>DAILY[d][k]);if(pr.length<10)return null;
  const m=avg(pr),s=Math.sqrt(avg(pr.map(x=>(x-m)**2))),z=d=>d?(DAILY[d][k]-m)/(s||1):0,a=z(l),b=z(L[L.length-2]),up=a>0;
  return{v:DAILY[l][k],m,d:l,st:Math.abs(a)>=1&&Math.abs(b)>=1&&a*b>0?(up?2:-2):Math.abs(a)>=1.5?(up?1:-1):0}}
 const NT={'2':'Al 2 dagen hoger','1':'Eenmalig hoger','0':'Normaal voor jou','-1':'Eenmalig lager','-2':'Al 2 dagen lager'};
@@ -350,10 +350,10 @@ function avondslaap(){const V=d=>(dagen[d]||[]).filter(a=>grp(a)==='Voetbal'),E=
 function valtOp(){const x=avondslaap();return x?[['Slaap','#8B7CF6','Na avondvoetbal slaap je korter',Math.round(-x.d)+' min','minder dan op dezelfde weekdag zonder voetbal',`${x.n} avonden, laatste 12 maanden · Helpt bij: wat je de dag erna plant`]]:[]}
 // Openingszin: alleen wat afwijkt van de eigen laatste 30 dagen, geen advies
 const voorl=d=>d===todayS?' (voorlopig)':'';
-function opening(){const sl=days.filter(d=>DAILY[d].sleepSec>0).pop(),h=norm('hrvN'),r=norm('restHR'),v=d=>d===todayS,af=[],re=[];
+function opening(){const h=norm('hrvN'),r=norm('restHR'),s=norm('sleepSec'),v=d=>d===todayS,af=[],re=[];
  if(h&&v(h.d)){if(h.st)af.push('HRV '+(h.st>0?'hoger':'lager'));re.push(`HRV vannacht ${h.v} ms (gemiddeld ${fmt(h.m)})`)}
  if(r&&v(r.d)){if(r.st)af.push('rusthartslag '+(r.st>0?'hoger':'lager'));re.push(`rusthartslag ${r.v}, voorlopig (gemiddeld ${fmt(r.m)})`)}
- if(v(sl)){const x=DAILY[sl],k=x.sleepSec<21600,z=x.sleepScore!=null&&x.sleepScore<60;if(k)af.push('slaap korter dan 6 uur');else if(z)af.push('slaapscore onder 60');re.push(`${hm(x.sleepSec/3600)} geslapen`)}
+ if(s&&v(s.d)){const c=DAILY[s.d].sleepScore;if(s.st)af.push('slaap '+(s.st>0?'langer':'korter'));else if(c!=null&&c<60)af.push('slaapscore onder 60');re.push(`${hm(s.v/3600)} geslapen (gemiddeld ${hm(s.m/3600)})`)}
  if(!re.length)return['Nog geen meting van vannacht.','',['synchroniseer je horloge en klik op Vernieuwen']];
  if(!af.length)return[re.length===3?'Niets wijkt af van jouw normaal.':'Niets wijkt af in wat er nu gemeten is.','',re];
  return[af.length===1?'Eén ding wijkt af:':af.length+' dingen wijken af:',af.join(', ')+'.',re]}
