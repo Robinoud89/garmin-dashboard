@@ -142,7 +142,9 @@ for name, ranges in raw["ranges"].items():
                     for f, v in (("sf", it.get("sleepScoreFeedback")), ("si", it.get("sleepScoreInsight")), ("sp", it.get("sleepScorePersonalizedInsight")), ("nf", sn.get("feedback")), ("nt", sn.get("trainingFeedback")), ("nh", sn.get("hrvAdjustment")), ("nl", sn.get("sleepHistoryAdjustment"))):
                         if isinstance(v, str) and v: setd(d, f, v)
             elif name == "hrv":
-                setd(d, "hrv", first(lv, ("lastNightAvg", "weeklyAvg")))
+                _n = at(lv, ".lastNightAvg"); _w = at(lv, ".weeklyAvg")
+                setd(d, "hrv", _w if _w is not None else _n)  # 7-daags gemiddelde, hoort bij de Garmin-basislijn
+                setd(d, "hrvN", _n)  # losse nacht
                 if isinstance(it.get("status"), str): setd(d, "hrvSt", it["status"])
                 setd(d, "hrv5", it.get("lastNight5MinHigh"))
                 _bl = it.get("baseline") if isinstance(it.get("baseline"), dict) else {}
