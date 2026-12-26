@@ -156,7 +156,7 @@ const PAL=['#e0a85a','#5fb59a','#c77d9a','#8c8fe8','#7bb8d9','#d98b6a','#8a93a0'
 const COL={};GROUPS.forEach((g,i)=>COL[g]=['#7d828a','#6b6f76','#8a8e95','#5f636a','#767a81','#999da3'][i%6]);COL['Voetbal']='#5b7cfa';COL['Hardlopen']='#2AA8D0';COL['Kracht']='#E0805A';
 const dstr=d=>d.toLocaleDateString('sv-SE'),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dstr(d)};
 const todayS=dstr(new Date()),thisY=+todayS.slice(0,4);
-const dateOf=a=>(a.startTimeLocal||'').slice(0,10),hrs=a=>(a.movingDuration||a.duration||0)/3600,km=a=>(a.distance||0)/1000;
+const dateOf=a=>(a.startTimeLocal||'').slice(0,10),hrs=a=>{const d=a.duration||a.movingDuration||0,m=a.movingDuration||d;if(d>18000&&!(a.distance>0))return 0;return (d>21600&&m<d/2?m:d)/3600},km=a=>(a.distance||0)/1000;
 const speed=a=>a.averageSpeed>0?a.averageSpeed:(a.distance>0&&(a.movingDuration||a.duration)>0?a.distance/(a.movingDuration||a.duration):0);
 const pace=a=>speed(a)>0?1000/speed(a)/60:null,mmss=p=>{if(p==null)return'-';let m=Math.floor(p),s=Math.round((p-m)*60);if(s==60){m++;s=0}return m+':'+String(s).padStart(2,'0')};
 const fmt=(n,d=0)=>(+n).toLocaleString('nl-NL',{maximumFractionDigits:d,minimumFractionDigits:d}),hm=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0');
@@ -208,6 +208,11 @@ function series(key,scale=1){const c=dv(key,scale);if(!c.length)return null;if(P
 // waarschuwing + vlaggen
 const ageD=(Date.now()-BUILT)/864e5,lastD=ACTS.length?(Date.now()-new Date(dateOf(ACTS[ACTS.length-1])))/864e5:999;
 const wm=[];if(ageD>2.5)wm.push(`De laatste update is ${Math.floor(ageD)} dagen geleden. Controleer de Garmin-sleutel (die verloopt na maximaal een jaar) of start een vernieuwing.`);else if(lastD>30)wm.push(`De laatste activiteit is ${Math.floor(lastD)} dagen geleden.`);
+/*controle*/{const nw=[['sleepSec','slaap'],['hrv','HRV'],['restHR','hartslag']].map(([k,n])=>{const d=days.filter(x=>DAILY[x][k]>0).pop();return d&&d<ago(3)?`${n} (laatste: ${dlab(d)})`:''}).filter(Boolean);
+ if(nw.length)wm.push(`Geen nieuwe gegevens voor ${nw.join(', ')}. Je droeg je horloge niet, of het ophalen bij Garmin mislukt.`);
+ let u=0,z=0;ACTS.filter(a=>dateOf(a)>=ago(90)&&DET[a.id]&&Object.keys(DET[a.id].h||{}).length).forEach(a=>{u+=hrs(a);z+=Object.values(DET[a.id].h).reduce((x,y)=>x+y,0)/3600});
+ if(u>5&&z/u>1.1)wm.push('Controle: je trainingsuren lijken te laag vergeleken met je hartslagmetingen.');
+ const w7=days.slice(-8).filter(d=>DAILY[d].hrvN!=null).slice(-7),lh=lastv('hrv');if(w7.length===7&&lh&&w7[6]===lh.d&&Math.abs(avg(w7.map(d=>DAILY[d].hrvN))-lh.v)>5)wm.push('Controle: je HRV per nacht past niet bij het weekgemiddelde van Garmin.');window.CTRL={uren:u,hartslag:z,hrv7:w7.length?avg(w7.map(d=>DAILY[d].hrvN)):null,garmin7:lh&&lh.v}}
 $('warn').innerHTML=wm.map(m=>`<div class="warnbar">${m}</div>`).join('');
 const NLR=[[/highly recovering/,'Zeer herstellende slaap.'],[/long and deep/,'Lange, diepe slaap.'],[/long and refreshing/,'Lange, verfrissende slaap.'],[/long and continuous/,'Lange, ononderbroken slaap.'],[/long but not enough rem/,'Lang geslapen, maar te weinig REM-slaap.'],[/long but not enough deep/,'Lang geslapen, maar te weinig diepe slaap.'],[/not enough rem/,'Te weinig REM-slaap.'],[/not enough deep/,'Te weinig diepe slaap.'],[/optimal structure/,'Optimale slaapstructuur.'],[/restorative/,'Herstellende slaap.'],[/refreshing/,'Verfrissende slaap.'],[/continuous/,'Ononderbroken slaap.'],[/deep/,'Veel diepe slaap.'],[/short/,'Te korte slaap.'],[/late bed/,'Te laat naar bed gegaan.'],[/fragmented|restless|interrupted/,'Onrustige slaap.'],[/stressful/,'Stressvolle slaap.']];
 const NLI=[[/stress pos.*restful day/,'Weinig stress en een rustige dag hielpen je slaap.'],[/stress pos/,'Weinig stress overdag hielp je slaap.'],[/stress neg/,'Stress overdag verstoorde je slaap.'],[/restful day/,'Een rustige dag ervoor hielp je slaap.'],[/active day/,'Een actieve dag ervoor beïnvloedde je slaap.'],[/stressful day/,'Een stressvolle dag ervoor verstoorde je slaap.']];
@@ -244,11 +249,15 @@ const ZT=(c)=>{const z=[0,0,0,0,0];c.forEach(a=>{const d=DET[a.id];if(d&&d.h)zmi
 function hbase(d,k){const v=days.filter(x=>x<d&&x>=addD(d,-28)&&DAILY[x][k]!=null).map(x=>DAILY[x][k]);if(v.length<10)return null;const m=avg(v),sdv=Math.sqrt(avg(v.map(x=>(x-m)**2)));return sdv>0?{m,s:sdv}:null}
 function h3(d,k){const v=[0,1,2].map(i=>DAILY[addD(d,-i)]).filter(x=>x&&x[k]!=null).map(x=>x[k]);return v.length>=2?avg(v):null}
 function dvg(d){const bh=hbase(d,'hrv'),br=hbase(d,'restHR'),a=h3(d,'hrv'),r=h3(d,'restHR'),lo=DAILY[d]&&DAILY[d].hrvLo;if(!br||a==null||r==null||(!bh&&!lo))return null;return (lo?a<lo:a<bh.m-.75*bh.s)&&r>br.m+.75*br.s}
+function norm(k){const L=days.filter(d=>DAILY[d][k]!=null),l=L[L.length-1];if(!l)return null;const pr=L.filter(d=>d<l&&d>=addD(l,-30)).map(d=>DAILY[d][k]);if(pr.length<10)return null;
+ const m=avg(pr),s=Math.sqrt(avg(pr.map(x=>(x-m)**2))),z=d=>d?(DAILY[d][k]-m)/(s||1):0,a=z(l),b=z(L[L.length-2]),up=a>0;
+ return{v:DAILY[l][k],m,d:l,st:Math.abs(a)>=1&&Math.abs(b)>=1&&a*b>0?(up?2:-2):Math.abs(a)>=1.5?(up?1:-1):0}}
+const NT={'2':'Al 2 dagen hoger','1':'Eenmalig hoger','0':'Normaal voor jou','-1':'Eenmalig lager','-2':'Al 2 dagen lager'};
 function flags(){const f=[];const last=(k,n,off=0)=>days.filter(d=>d>=ago(n+off)&&d<ago(off)&&DAILY[d][k]!=null).map(d=>DAILY[d][k]);
  const hsd=days.filter(d=>d>=ago(4)&&DAILY[d].hrvSt).pop(),hsl=hsd&&String(DAILY[hsd].hrvSt).toLowerCase();
  if(hsl){const y=DAILY[hsd],bl=y.hrvLo&&y.hrvHi?` (Garmin-basislijn ${y.hrvLo}–${y.hrvHi} ms)`:'';f.push(/^balanced/.test(hsl)?['ok','HRV in balans volgens Garmin'+bl]:/unbalanced|low|poor/.test(hsl)?['bad','HRV niet in balans volgens Garmin'+bl]:['warn','HRV-status volgens Garmin: '+(nlw(hsl)||hsl)+bl])}
  const h7=last('hrv',7),h60=last('hrv',60);if(!hsl&&h7.length>=3&&h60.length>=20){const a=avg(h7),b=avg(h60);f.push(a<b*.9?['bad',`HRV ${fmt(a)} ms, onder je 60-daagse basislijn (${fmt(b)} ms)`]:['ok',`HRV ${fmt(a)} ms, rond je basislijn (${fmt(b)} ms)`])}
- const r7=last('restHR',7),r30=last('restHR',30);if(r7.length>=3&&r30.length>=10){const a=avg(r7),b=avg(r30);f.push(a>b+3?['bad',`Rusthartslag ${fmt(a)}, hoger dan je 30-daags gemiddelde (${fmt(b)})`]:['ok',`Rusthartslag ${fmt(a)}, normaal (30 dagen: ${fmt(b)})`])}
+ const rn=norm('restHR');if(rn&&rn.d>=ago(3))f.push([rn.st===2?'warn':'ok',`Rusthartslag ${rn.v}: ${NT[rn.st].toLowerCase()} (30 dagen: ${fmt(rn.m)})`]);
  const s3=last('sleepSec',3).filter(x=>x>0);if(s3.length>=2){const a=avg(s3)/3600;f.push(a<6?['warn',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`]:['ok',`Slaap laatste nachten gemiddeld ${fmt(a,1)} uur`])}
  const dl=days.filter(d=>DAILY[d].hrv!=null||DAILY[d].restHR!=null),l1=dl[dl.length-1],l2=dl[dl.length-2];
  if(l1&&l2&&l1>=ago(3)&&dvg(l1)&&dvg(l2))f.push(['bad','HRV lager én rusthartslag hoger dan jouw normaal, twee dagen achter elkaar. Neem het rustig aan.']);
@@ -282,10 +291,10 @@ function vandaag(){
  let h='';
  h+=vt('Slaapscore',sl?cap(ssl(sl.v)):'',sl?sl.v:'–',sl?'/100':'','',old(sl)||dlt(sl,'sleepScore'),sl?`<div class="vx">${ring2(sl.v/100,'#8B7CF6')}<span class="dl">${sd?hm(sd.v/3600)+' geslapen':''}</span></div>`:'');
  const hd=hv&&DAILY[hv.d],hb=hd&&hd.hrvLo!=null&&hd.hrvHi!=null?[hd.hrvLo,hd.hrvHi]:null;
- h+=vt('HRV',hs?cap(hs):'',hv?hv.v:'–',hv?'ms':'',hv?sp2(ser('hrv',30),hb):'',old(hv)||(dlt(hv,'hrv')+(hb?' · basislijn '+hb[0]+' tot '+hb[1]:'')));
+ const hn=lastv('hrvN');h+=vt('HRV',hs?cap(hs):'',hn?hn.v:hv?hv.v:'–',hn?'ms vannacht':hv?'ms':'',hv?sp2(ser('hrv',30),hb):'',old(hn||hv)||('7-daags gemiddelde '+(hv?hv.v:'–')+(hb?' · normaal '+hb[0]+' tot '+hb[1]:'')));
  const bl=v=>v<=25?'Laag':v<=50?'Gemiddeld':v<=75?'Hoog':'Zeer hoog';
  h+=vt('Body Battery',bb?bl(bb.v):'',bb?bb.v:'–',bb?'piek':'',bb?`<div class="bar"><i style="width:${bb.v}%;background:#3FC9A5"></i></div><div class="bs"><span>0</span><span>laag 25</span><span>hoog 75</span><span>100</span></div>`:'',old(bb)||dlt(bb,'bbHigh'));
- let rp='';if(rh){const pr=days.filter(d=>d<rh.d).slice(-30).map(d=>DAILY[d].restHR).filter(v=>v!=null);if(pr.length>4){const m=pr.reduce((x,y)=>x+y,0)/pr.length;rp=rh.v<m-1.5?'Lager dan normaal':rh.v>m+1.5?'Hoger dan normaal':'Stabiel'}}
+ const rq=norm('restHR'),rp=rq?NT[rq.st]:'';
  h+=vt('Rusthartslag',rp,rh?rh.v:'–',rh?'bpm':'',rh?sp2(ser('restHR',30),null,1):'',old(rh)||dlt(rh,'restHR'));
  $('vd1').innerHTML=h;
  const a=ACTS[ACTS.length-1];
@@ -371,7 +380,7 @@ function voetbal(){const all=ACTS.filter(a=>grp(a)==='Voetbal'),c=all.filter(a=>
  const ms=[...new Set(c.map(a=>dateOf(a).slice(0,7)))].sort();
  mk('v_dur',{type:'line',data:{labels:ms,datasets:[{data:ms.map(m=>{const l=c.filter(a=>dateOf(a).startsWith(m));return sum(l,hrs)*60/l.length}),borderColor:'#5b7cfa',borderWidth:1.8,pointRadius:2,tension:.25}]},options:{plugins:{legend:{display:false}}}});
  pager('v_list','v_more',all.slice().reverse(),15)}
-const GM=[['sleepScore','Slaapscore','#8B7CF6',1],['hrv','HRV (ms, nacht)','#3FC9A5',1]];
+const GM=[['sleepScore','Slaapscore','#8B7CF6',1],['hrvN','HRV per nacht (ms)','#3FC9A5',1]];
 const GX=[['sleepSec','Slaapduur (uur)','#8B7CF6',1/3600],['sleepHR','Hartslag tijdens slaap (bpm)','#F0627A',1],['bbCh','Body Battery opgeladen','#3FC9A5',1],['bbHigh','Body Battery, piek','#3FC9A5',1],['sst','Stress tijdens slaap','#E0805A',1],['sresp','Ademhaling tijdens slaap (per min)','#8B7CF6',1],['awk','Keer wakker','#8B7CF6',1],['restHR','Rusthartslag (bpm)','#F0627A',1],['stress','Stress (0-100)','#E0805A',1],['steps','Stappen per dag','#E8A33D',1],['intensity','Intensiteitsminuten','#E8A33D',1],['resp','Ademhaling (per min)','#7fa8c9',1]];
 function dcharts(L,box,pre,stg){$(box).innerHTML='';let n=0;L.forEach(([k,t,c,s])=>{const se=series(k,s);if(!se||!se.data.length)return;n++;
   $(box).insertAdjacentHTML('beforeend',`<div class="card"><div class="lab">${t}</div><div class="chart"><canvas id="${pre}${k}"></canvas></div></div>`);
@@ -384,17 +393,18 @@ function dcharts(L,box,pre,stg){$(box).innerHTML='';let n=0;L.forEach(([k,t,c,s]
   mk(pre+'stages',{type:'bar',data:{labels:lb,datasets:K.map((k,i)=>({label:['Diep','REM','Licht','Wakker'][i],backgroundColor:['#5a49d6','#b4a8fb','#8B7CF6','#6b6e72'][i],data:vals[i]}))},options:{scales:{x:{stacked:true,ticks:{maxTicksLimit:10}},y:{stacked:true}}}})}
  return n}
 function gezondheid(){
- $('g_tiles').innerHTML=dtile('Slaapscore','sleepScore','',1,'#8B7CF6')+dtile('Slaapduur','sleepSec','uur',1,'#8B7CF6',1/3600,1)+dtile('Hartslag in slaap','sleepHR','bpm',-1,'#F0627A')+dtile('HRV','hrv','ms',1,'#3FC9A5')+dtile('Body Battery opgeladen','bbCh','',1,'#3FC9A5')+dtile('Rusthartslag','restHR','bpm',-1,'#F0627A');
+ $('g_tiles').innerHTML=dtile('Slaapscore','sleepScore','',1,'#8B7CF6')+dtile('Slaapduur','sleepSec','uur',1,'#8B7CF6',1/3600,1)+dtile('Hartslag in slaap','sleepHR','bpm',-1,'#F0627A')+dtile('HRV per nacht','hrvN','ms',1,'#3FC9A5')+dtile('Body Battery opgeladen','bbCh','',1,'#3FC9A5')+dtile('Rusthartslag','restHR','bpm',-1,'#F0627A');
  const n=dcharts(GM,'g_main','g_',true)+dcharts(GX,'g_more','gm_',false);const hn=herstelkaart();$('g_none').textContent=(n||hn)?'':'Geen gezondheidsgegevens gevonden in deze periode.'}
 function herstelkaart(){let win=days.filter(inR);if(win.length>200)win=win.slice(-200);if(win.filter(d=>DAILY[d].hrv!=null).length<14)return 0;
  const B=win.map(d=>{const y=DAILY[d];if(y.hrvLo&&y.hrvHi)return{lo:y.hrvLo,hi:y.hrvHi};const b=hbase(d,'hrv');return b?{lo:b.m-b.s,hi:b.m+b.s}:null}),gb=win.some(d=>DAILY[d].hrvLo),hv=win.map(d=>DAILY[d].hrv??null),rh=win.map(d=>DAILY[d].restHR??null),dd=win.map(d=>dvg(d)&&dvg(addD(d,-1)));
  const cnt=dd.filter(Boolean).length,rhs=rh.map((v,i)=>{const s=rh.slice(Math.max(0,i-6),i+1).filter(x=>x!=null);return s.length?s.reduce((a,b)=>a+b,0)/s.length:null});
  $('g_main').insertAdjacentHTML('afterbegin',`<div class="card" style="grid-column:1/-1"><div class="lab">Herstel: HRV en rusthartslag</div><div class="tall"><canvas id="g_rec"></canvas></div><div class="sub" id="g_recn"></div></div>`);
- $('g_recn').textContent=`De grijze band is jouw normale HRV-bereik (${gb?'de basislijn die Garmin zelf berekent':'gemiddelde van de 28 dagen ervoor, plus en min één standaarddeviatie'}). De rusthartslag (7-daags gemiddelde) staat omgekeerd: omhoog is beter. Een rode driehoek betekent twee dagen achter elkaar een HRV onder de band én een hogere rusthartslag dan normaal (je eigen 28-daags gemiddelde plus 0,75 standaarddeviatie). ${win.length>=200?'Laatste 200 dagen.':''} ${cnt?cnt+' dagen met dit signaal in deze periode.':'Geen dagen met dit signaal in deze periode.'}`;
+ $('g_recn').textContent=`Stippen zijn losse nachten, de lijn is je 7-daags gemiddelde. De grijze band is jouw normale HRV-bereik (${gb?'de basislijn die Garmin zelf berekent':'gemiddelde van de 28 dagen ervoor, plus en min één standaarddeviatie'}). De rusthartslag (7-daags gemiddelde) staat omgekeerd: omhoog is beter. Een rode driehoek betekent twee dagen achter elkaar een HRV onder de band én een hogere rusthartslag dan normaal (je eigen 28-daags gemiddelde plus 0,75 standaarddeviatie). ${win.length>=200?'Laatste 200 dagen.':''} ${cnt?cnt+' dagen met dit signaal in deze periode.':'Geen dagen met dit signaal in deze periode.'}`;
  mk('g_rec',{type:'line',data:{labels:win.map(d=>d.slice(5)),datasets:[
   {label:'Normaal (onder)',data:B.map(b=>b?b.lo:null),borderWidth:0,pointRadius:0,backgroundColor:'#8996a622',fill:false,yAxisID:'y'},
   {label:'Normaal HRV',data:B.map(b=>b?b.hi:null),borderWidth:0,pointRadius:0,backgroundColor:'#8996a61a',fill:'-1',yAxisID:'y'},
-  {label:'HRV (ms)',data:hv,borderColor:'#3FC9A5',borderWidth:1.6,pointRadius:0,tension:.25,spanGaps:true,yAxisID:'y'},
+  {label:'HRV per nacht',data:win.map(d=>DAILY[d].hrvN??null),showLine:false,borderWidth:0,pointRadius:2.2,pointBackgroundColor:'rgba(63,201,165,.45)',yAxisID:'y'},
+  {label:'HRV (7-daags gem.)',data:hv,borderColor:'#3FC9A5',borderWidth:1.6,pointRadius:0,tension:.25,spanGaps:true,yAxisID:'y'},
   {label:'Rusthartslag (7-daags gem., omgekeerd)',data:rhs,borderColor:'#F0627A',borderWidth:1.4,pointRadius:0,tension:.25,spanGaps:true,yAxisID:'y2'},
   {label:'Signaal',data:dd.map((x,i)=>x?hv[i]:null),borderWidth:0,showLine:false,pointStyle:'triangle',pointRadius:6,pointBackgroundColor:'#f87171',yAxisID:'y'}]},
   options:{interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{filter:i=>!/onder/.test(i.text)&&(cnt>0||i.text!=='Signaal')}}},scales:{x:{ticks:{maxTicksLimit:10}},y:{position:'left'},y2:{position:'right',reverse:true,grid:{drawOnChartArea:false}}}}});return 1}
