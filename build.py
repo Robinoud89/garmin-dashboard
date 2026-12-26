@@ -186,6 +186,7 @@ for k, v in (det.get("acts") or {}).items():
     r = v.get("route") or []
     step = len(r) // 80 + 1
     DET[str(k)] = {"sp": [[s.get("s"), s.get("hr"), s.get("up")] for s in (v.get("splits") or [])], "h": v.get("hist") or {}, "r": [[round(p[0], 4), round(p[1], 4)] for p in r[::step]]}
+    if v.get("st"): DET[str(k)]["st"] = v["st"]
 print("details:", len(DET), "runs,", sum(1 for d in DET.values() if d["r"]), "met route")
 _seen = set()
 for _k, _v in (det.get("extra") or {}).items():
