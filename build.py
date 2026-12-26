@@ -178,7 +178,8 @@ HRZ = None
 _c = [d for d in _walk(det.get("hrz")) if all(isinstance(d.get(f"zone{i}Floor"), (int, float)) for i in range(1, 6))]
 if _c:
     _p = next((d for d in _c if str(d.get("sport", "")).upper() == "RUNNING"), None) or next((d for d in _c if str(d.get("sport", "")).upper() == "DEFAULT"), _c[0])
-    HRZ = [_p[f"zone{i}Floor"] for i in range(1, 6)] + [_p.get("maxHeartRateUsed") or 0]
+    HRZ = [_p[f"zone{i}Floor"] for i in range(1, 6)] + [_p.get("maxHeartRateUsed") or 0, str(_p.get("trainingMethod") or ""), str(_p.get("sport") or "")]
+    print("ZONES:", ", ".join(f"{d.get('sport')}={d.get('trainingMethod')}" for d in _c))
 print("HRZ:", "gevonden" if HRZ else "niet gevonden", json.dumps(_shape(det.get("hrz")))[:500] if det.get("hrz") is not None else "geen data")
 DET = {}
 for k, v in (det.get("acts") or {}).items():
