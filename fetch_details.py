@@ -103,7 +103,21 @@ def parse_fit(zbytes, sport_run=True):
     step = max(1, len(gps) // 120)
     route = [[round(a, 5), round(b, 5)] for a, b in gps[::step]]
     if not sport_run: route = []; splits = []
-    return {"splits": splits, "hist": hist, "route": route}
+    return {"splits": splits, "hist": hist, "route": route, "st": reeks(pts) if sport_run else None}
+
+def reeks(pts, n=80):
+    """Hartslag, tempo (s/km) en hoogte in n gelijke stukken afstand."""
+    tot = pts[-1][1]
+    if tot < 500: return None
+    hr = [[] for _ in range(n)]; al = [[] for _ in range(n)]; tm = [0.0] * n; ds = [0.0] * n
+    for i, (t, d, h, la, lo, alt) in enumerate(pts):
+        b = min(n - 1, int(d / tot * n))
+        if h is not None: hr[b].append(h)
+        if alt is not None: al[b].append(alt)
+        if i and 0 < t - pts[i - 1][0] < 30: tm[b] += t - pts[i - 1][0]; ds[b] += d - pts[i - 1][1]
+    m = lambda l: round(sum(l) / len(l)) if l else None
+    pace = [round(tm[i] / ds[i] * 1000) if ds[i] > 1 else None for i in range(n)]
+    return [[m(x) for x in hr], [p if p and 150 <= p <= 900 else None for p in pace], [m(x) for x in al]]
 
 todo = [(str(v.get("startTimeLocal") or ""), k) for k, v in raw["activities"].items()
         if k not in det["acts"]
@@ -122,5 +136,21 @@ for _, k in todo:
         if fails <= 5: print("activiteit mislukt:", type(ex).__name__, str(ex)[:60])
     if (done + fails) % 25 == 0: save()
     time.sleep(0.3)
+# ---- 3) oudere runs aanvullen met hartslag, tempo en hoogte (nieuwste eerst)
+def is_run(v): return "running" in str(((v or {}).get("activityType") or {}).get("typeKey", ""))
+oud = sorted(((str(v.get("startTimeLocal") or ""), k) for k, v in raw["activities"].items()
+              if is_run(v) and k in det["acts"] and "st" not in det["acts"][k] and det["fail"].get("st" + k, 0) < 3), reverse=True)
+extra = 0
+for _, k in oud:
+    if time.time() - T0 > BUDGET: break
+    z, err = retry(client.download_activity, k, n=2)
+    try:
+        if z is None: raise RuntimeError("download")
+        det["acts"][k]["st"] = parse_fit(z, True)["st"]; extra += 1
+    except Exception as ex:
+        det["fail"]["st" + k] = det["fail"].get("st" + k, 0) + 1
+    if extra % 50 == 49: save()
+    time.sleep(0.3)
+print(f"reeksen: {extra} aangevuld, nog te doen {max(0, len(oud) - extra)}")
 save()
 print(f"details: {done} nieuw, {fails} mislukt, totaal {len(det['acts'])}, nog te doen {max(0, len(todo) - done - fails)}")
